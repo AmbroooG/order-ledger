@@ -1,8 +1,9 @@
-const CACHE_NAME = "child-clothes-ledger-v3";
+const CACHE_NAME = "child-clothes-ledger-v4";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./peerjs.min.js",
   "./apple-touch-icon.png",
   "./icon-180.png",
   "./icon-192.png",
@@ -27,6 +28,8 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
     caches.match(event.request).then(cached => {
       const fetchPromise = fetch(event.request)

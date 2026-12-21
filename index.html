@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
+<script src="peerjs.min.js"></script>
 <title>童装订单账本</title>
 <style>
   :root {
@@ -155,15 +156,57 @@
     display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
   }
   .zoom-overlay.open { display: flex; }
+  .sync-pill {
+    font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    background: rgba(34,197,94,0.16); color: var(--green); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .approval-bar {
+    max-width: 960px; margin: 10px auto 0; padding: 0 14px;
+  }
+  .approval-card {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff;
+    border-radius: 16px; padding: 13px 14px; box-shadow: 0 8px 24px rgba(37,99,235,0.35);
+    margin-bottom: 8px;
+  }
+  .pin-box {
+    font-size: 32px; font-weight: 900; letter-spacing: 4px; text-align: center;
+    font-variant-numeric: tabular-nums; color: var(--blue);
+    background: var(--card2); border: 2px dashed rgba(59,130,246,0.45);
+    border-radius: 16px; padding: 14px 10px; margin: 10px 0;
+  }
+  .tab-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; }
+  .tab-dot {
+    position: absolute; top: -2px; right: -8px; min-width: 8px; height: 8px;
+    border-radius: 99px; background: var(--green);
+  }
+  .tab-dot.warn {
+    min-width: 16px; height: 16px; font-size: 10px; font-weight: 800; color: #fff;
+    background: #ef4444; display: flex; align-items: center; justify-content: center;
+    top: -5px; right: -12px; padding: 0 4px;
+  }
+  .s26-capsule {
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 999px; padding: 6px 12px; margin-top: 8px;
+    display: flex; align-items: center; justify-content: space-between; font-size: 12px;
+  }
+  .s26-dots {
+    background: #fff; color: #1d4ed8; font-weight: 900; border-radius: 999px;
+    padding: 2px 9px; font-size: 13px; letter-spacing: 1px;
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <h1 id="pageTitle">童装订单</h1>
+  <div class="row" style="justify-content:flex-start;gap:8px;">
+    <h1 id="pageTitle">童装订单</h1>
+    <span id="headerSyncPill" style="display:none;" class="sync-pill" onclick="switchTab('sync')"></span>
+  </div>
   <button class="btn btn-primary" style="padding:7px 14px;font-size:13px;border-radius:99px;" id="topActionBtn" onclick="openOrderModal()">＋ 新建</button>
 </header>
 
+<div class="approval-bar" id="globalApprovalBar"></div>
 <div class="container" id="appRoot"></div>
 <button class="fab" id="fabBtn" onclick="openOrderModal()">＋ 记一笔童装单</button>
 
@@ -171,7 +214,8 @@
   <button class="active" data-tab="orders" onclick="switchTab('orders')"><span class="tab-ico">📦</span><span>童装订单</span></button>
   <button data-tab="catalog" onclick="switchTab('catalog')"><span class="tab-ico">👕</span><span>款式价目</span></button>
   <button data-tab="analytics" onclick="switchTab('analytics')"><span class="tab-ico">📊</span><span>统计分析</span></button>
-  <button data-tab="settings" onclick="switchTab('settings')"><span class="tab-ico">⚙️</span><span>同步与导出</span></button>
+  <button data-tab="sync" onclick="switchTab('sync')"><span class="tab-wrap"><span class="tab-ico">🔄</span><span id="syncTabDot" style="display:none;"></span></span><span>双机同步</span></button>
+  <button data-tab="settings" onclick="switchTab('settings')"><span class="tab-ico">⚙️</span><span>设置导出</span></button>
 </nav>
 
 <!-- 新建/编辑订单弹窗 -->
@@ -284,7 +328,15 @@ const IDB_NAME = "ChildClothesLedgerIDB";
 const IDB_STORE = "kv";
 const LEGACY_KEY = "ChildClothesLedger_Web_v2";
 
-let state = { currencySymbol: "€", orders: [], clients: [], goods: [], hideInstallBanner: false };
+let state = {
+  currencySymbol: "€",
+  orders: [],
+  clients: [],
+  goods: [],
+  deletedOrders: [],
+  hideInstallBanner: false,
+  syncConfig: null
+};
 let currentTab = "orders";
 let catalogSubTab = "goods";
 let statusFilter = "all";
@@ -323,23 +375,28 @@ async function initData() {
       const legacy = localStorage.getItem(LEGACY_KEY);
       if (legacy) {
         state = Object.assign(state, JSON.parse(legacy));
-        await persist();
+        await persist(true);
       }
     }
   } catch(e) {
     const legacy = localStorage.getItem(LEGACY_KEY);
     if (legacy) state = Object.assign(state, JSON.parse(legacy));
   }
+  ensureSyncConfigInitialized();
   render();
+  initAutoSyncEngine();
 }
 
-async function persist() {
+async function persist(skipLiveSync) {
   try {
     const db = await openIDB();
     const tx = db.transaction(IDB_STORE, "readwrite");
     tx.objectStore(IDB_STORE).put(state, "appState");
   } catch(e) {
     try { localStorage.setItem(LEGACY_KEY, JSON.stringify(state)); } catch(_) {}
+  }
+  if (!skipLiveSync) {
+    scheduleLiveSyncBroadcast();
   }
 }
 
@@ -446,19 +503,28 @@ function popNav() {
 }
 
 function render() {
-  const titles = { orders:"童装订单", catalog:"款式价目", analytics:"统计分析", settings:"同步与导出" };
+  updateSyncHeaderIndicators();
+  renderGlobalApprovalBar();
+  const titles = { orders:"童装订单", catalog:"款式价目", analytics:"统计分析", sync:"双机配对同步", settings:"设置与导出" };
   const topBtn = document.getElementById("topActionBtn");
   if (navView) {
     const subTitles = { orderDetail:"订单详情", clientDetail:"客户对账详情", goodDetail:"童装款式详情", metricDrill: navView.title || "统计明细" };
     document.getElementById("pageTitle").textContent = subTitles[navView.type] || "详情";
+    topBtn.style.display = "inline-flex";
     topBtn.textContent = "‹ 返回";
     topBtn.onclick = popNav;
   } else {
     document.getElementById("pageTitle").textContent = titles[currentTab];
     if (currentTab === "catalog") {
+      topBtn.style.display = "inline-flex";
       topBtn.textContent = "＋ 新增款式";
       topBtn.onclick = () => openGoodModal();
+    } else if (currentTab === "sync") {
+      topBtn.style.display = "inline-flex";
+      topBtn.textContent = "🔄 重连刷新";
+      topBtn.onclick = () => reconnectSyncNow();
     } else {
+      topBtn.style.display = "inline-flex";
       topBtn.textContent = "＋ 新建";
       topBtn.onclick = () => openOrderModal();
     }
@@ -476,19 +542,26 @@ function render() {
   if (currentTab === "orders") root.innerHTML = renderOrdersTab();
   else if (currentTab === "catalog") root.innerHTML = renderCatalogTab();
   else if (currentTab === "analytics") root.innerHTML = renderAnalyticsTab();
+  else if (currentTab === "sync") root.innerHTML = renderSyncTab();
   else root.innerHTML = renderSettingsTab();
 }
 
-// ==================== 1. 童装订单首页 ====================
+// ==================== 1. 童装订单首页（含新版 iOS 26 Safari 安装指引） ====================
 function renderInstallGuideBanner() {
   if (isStandalonePWA() || state.hideInstallBanner) return "";
   return `<div class="install-banner">
     <div class="row">
-      <strong>📲 安装到 iPhone / iPad 桌面（永久离线使用）</strong>
-      <button onclick="state.hideInstallBanner=true;persist();render()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:99px;padding:2px 8px;font-size:11px;">知道了</button>
+      <strong>📲 新版 Safari 安装到桌面（永久离线记账）</strong>
+      <button onclick="state.hideInstallBanner=true;persist(true);render()" style="background:rgba(255,255,255,0.22);border:none;color:#fff;border-radius:99px;padding:3px 9px;font-size:11px;cursor:pointer;">知道了</button>
     </div>
-    <div style="font-size:12.5px;margin-top:5px;line-height:1.5;opacity:0.95;">
-      点击 Safari 浏览器栏的 <strong>「分享 ⬆️」</strong> 按钮 → 选择 <strong>「添加到主屏幕」</strong> → 点击「添加」。安装后无网络也能随时记账！
+    <div class="s26-capsule">
+      <span style="opacity:0.9;">🔒 ambrooog.github.io</span>
+      <span class="s26-dots">⋯ 点这里</span>
+    </div>
+    <div style="font-size:12.5px;margin-top:8px;line-height:1.6;opacity:0.97;">
+      <strong>①</strong> 点 Safari 地址栏旁的 <strong>「⋯」三点按钮</strong>（iPad 若有直接点「分享 ⬆️」）<br>
+      <strong>②</strong> 点弹出菜单的 <strong>「分享 ⬆️」</strong> → 下滑点 <strong>「➕ 添加到主屏幕」</strong><br>
+      <strong>③</strong> 保持 <strong>「以 Web App 打开」</strong> 开启 → 点右上角 <strong>「添加」</strong> 即可全屏离线使用！
     </div>
   </div>`;
 }
@@ -1012,15 +1085,901 @@ function renderGoodDetailView(goodName) {
     </div>`;
 }
 
-// ==================== 4. 在线安装分享、双机同步与导出 ====================
+// ==================== 4. 双机配对码控制与自动同步 (Host Code + Device Control + Auto-Merge) ====================
+let syncPeer = null;
+let hostActiveConns = new Map(); // deviceId -> DataConnection
+let pendingPairReqs = []; // [{ deviceId, deviceName, conn, requestedAt }]
+let guestHostConn = null;
+let syncRuntimeStatus = "未启用配对同步";
+let syncTransferHint = "";
+let syncChunkInbox = new Map();
+let liveSyncTimer = null;
+let hostRetryCount = 0;
+
+function detectDefaultDeviceName() {
+  const ua = navigator.userAgent || "";
+  const isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const tag = Math.floor(10 + Math.random() * 89);
+  if (isIPad) return `销售 iPad #${tag}`;
+  if (/iPhone/i.test(ua)) return `销售 iPhone #${tag}`;
+  return `销售设备 #${tag}`;
+}
+
+function generate6DigitPin() {
+  return String(Math.floor(100000 + Math.random() * 900000));
+}
+
+function formatPinDisplay(pin) {
+  const s = String(pin || "").replace(/\D/g, "");
+  return s.length === 6 ? (s.slice(0, 3) + " - " + s.slice(3)) : (s || "--- ---");
+}
+
+function ensureSyncConfigInitialized() {
+  if (!state.deletedOrders) state.deletedOrders = [];
+  if (!state.syncConfig) {
+    state.syncConfig = {
+      deviceId: "dev_" + uuid().slice(0, 8),
+      deviceName: detectDefaultDeviceName(),
+      role: "none", // 'none' | 'host' | 'guest'
+      hostPin: "",
+      approvedDevices: [], // [{ deviceId, deviceName, authToken, autoSync, pairedAt, lastSyncAt }]
+      pairedHostPin: "",
+      pairedHostName: "",
+      guestAuthToken: "",
+      guestAutoSync: true,
+      lastSyncAt: ""
+    };
+  }
+}
+
+function peerIdForPin(pin) {
+  return "tz-ledger-v4-" + String(pin || "").replace(/\D/g, "");
+}
+
+function updateSyncHeaderIndicators() {
+  const pill = document.getElementById("headerSyncPill");
+  const dot = document.getElementById("syncTabDot");
+  if (!pill || !dot || !state.syncConfig) return;
+
+  if (pendingPairReqs.length > 0) {
+    pill.style.display = "inline-flex";
+    pill.style.background = "rgba(239,68,68,0.18)";
+    pill.style.color = "var(--red)";
+    pill.textContent = `🔔 ${pendingPairReqs.length}台设备请求合并`;
+    dot.style.display = "flex";
+    dot.className = "tab-dot warn";
+    dot.textContent = String(pendingPairReqs.length);
+    return;
+  }
+
+  const onlineCnt = state.syncConfig.role === "host"
+    ? [...hostActiveConns.values()].filter(c => c && c.open).length
+    : (guestHostConn && guestHostConn.open ? 1 : 0);
+
+  if (onlineCnt > 0) {
+    pill.style.display = "inline-flex";
+    pill.style.background = "rgba(34,197,94,0.16)";
+    pill.style.color = "var(--green)";
+    pill.textContent = syncTransferHint ? `🔄 ${syncTransferHint}` : `🟢 自动同步中 (${onlineCnt})`;
+    dot.style.display = "block";
+    dot.className = "tab-dot";
+    dot.textContent = "";
+  } else {
+    pill.style.display = "none";
+    dot.style.display = "none";
+  }
+}
+
+function renderGlobalApprovalBar() {
+  const box = document.getElementById("globalApprovalBar");
+  if (!box) return;
+  if (pendingPairReqs.length === 0) {
+    box.innerHTML = "";
+    return;
+  }
+  box.innerHTML = pendingPairReqs.map(req => `
+    <div class="approval-card">
+      <div style="font-size:14px;font-weight:800;margin-bottom:4px;">🔐 收到新设备合并同步请求</div>
+      <div style="font-size:12.5px;opacity:0.95;line-height:1.45;margin-bottom:10px;">
+        设备 <strong>「${esc(req.deviceName)}」</strong>（标识 ${esc(req.deviceId.slice(-4).toUpperCase())}）输入了您的主机配对码，请求合并账本并开启自动同步。
+      </div>
+      <div class="row" style="gap:8px;">
+        <button class="btn" style="flex:1;background:#22c55e;color:#fff;padding:9px 12px;" onclick="approvePairRequest('${esc(req.deviceId)}')">✓ 允许合并并自动同步</button>
+        <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;padding:9px 14px;" onclick="rejectPairRequest('${esc(req.deviceId)}')">✕ 拒绝</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function buildSyncPayload() {
+  return {
+    version: 4,
+    senderId: state.syncConfig.deviceId,
+    senderName: state.syncConfig.deviceName,
+    sentAt: new Date().toISOString(),
+    currencySymbol: state.currencySymbol,
+    orders: state.orders,
+    clients: state.clients,
+    goods: state.goods,
+    deletedOrders: (state.deletedOrders || []).slice(-500)
+  };
+}
+
+// 分片发送（每片 20KB，彻底避免 iOS Safari WebRTC DataChannel 大图断连）
+function sendConnMessage(conn, obj) {
+  if (!conn || !conn.open) return;
+  const raw = JSON.stringify(obj);
+  const CHUNK_SIZE = 20000;
+  if (raw.length <= CHUNK_SIZE) {
+    try { conn.send(raw); } catch(e) {}
+    return;
+  }
+  const msgId = uuid().slice(0, 10);
+  const total = Math.ceil(raw.length / CHUNK_SIZE);
+  for (let idx = 0; idx < total; idx++) {
+    const part = raw.slice(idx * CHUNK_SIZE, (idx + 1) * CHUNK_SIZE);
+    try {
+      conn.send(JSON.stringify({ __chunk: true, msgId, idx, total, part }));
+    } catch(e) { break; }
+  }
+}
+
+function handleRawConnData(conn, rawData) {
+  let msg = null;
+  try {
+    msg = typeof rawData === "string" ? JSON.parse(rawData) : rawData;
+  } catch(e) { return; }
+  if (!msg) return;
+
+  if (msg.__chunk) {
+    let entry = syncChunkInbox.get(msg.msgId);
+    if (!entry) {
+      entry = { parts: new Array(msg.total), received: 0, total: msg.total };
+      syncChunkInbox.set(msg.msgId, entry);
+    }
+    if (entry.parts[msg.idx] === undefined) {
+      entry.parts[msg.idx] = msg.part;
+      entry.received++;
+    }
+    syncTransferHint = `${Math.round((entry.received / entry.total) * 100)}%`;
+    updateSyncHeaderIndicators();
+    if (entry.received >= entry.total) {
+      syncChunkInbox.delete(msg.msgId);
+      syncTransferHint = "";
+      updateSyncHeaderIndicators();
+      try {
+        const fullObj = JSON.parse(entry.parts.join(""));
+        processSyncProtocolMessage(conn, fullObj);
+      } catch(e) {}
+    }
+    return;
+  }
+  processSyncProtocolMessage(conn, msg);
+}
+
+async function mergeIncomingLedger(pkg) {
+  if (!pkg) return { added: 0, updated: 0 };
+  let added = 0, updated = 0, changed = false;
+
+  // 1. 合并删除墓碑，防止已删订单复活
+  const tombMap = new Map((state.deletedOrders || []).map(t => [t.id, t.deletedAt]));
+  (pkg.deletedOrders || []).forEach(t => {
+    if (!t || !t.id) return;
+    const prev = tombMap.get(t.id);
+    if (!prev || new Date(t.deletedAt) > new Date(prev)) {
+      tombMap.set(t.id, t.deletedAt);
+      changed = true;
+    }
+  });
+  state.deletedOrders = [...tombMap.entries()].map(([id, deletedAt]) => ({ id, deletedAt })).slice(-500);
+
+  const beforeLen = state.orders.length;
+  state.orders = state.orders.filter(o => {
+    const delAt = tombMap.get(o.id);
+    if (!delAt) return true;
+    return new Date(o.updatedAt || o.createdAt) > new Date(delAt);
+  });
+  if (state.orders.length !== beforeLen) changed = true;
+
+  // 2. 合并订单
+  const byId = new Map(state.orders.map(o => [o.id, o]));
+  (pkg.orders || []).forEach(o => {
+    if (!o || !o.id) return;
+    const delAt = tombMap.get(o.id);
+    if (delAt && new Date(o.updatedAt || o.createdAt) <= new Date(delAt)) return;
+    const local = byId.get(o.id);
+    if (!local) {
+      state.orders.push(o);
+      byId.set(o.id, o);
+      added++; changed = true;
+    } else if (new Date(o.updatedAt || o.createdAt) > new Date(local.updatedAt || local.createdAt)) {
+      Object.assign(local, o);
+      updated++; changed = true;
+    }
+  });
+
+  // 3. 合并童装款式与实拍图片
+  (pkg.goods || []).forEach(g => {
+    if (!g || !g.name) return;
+    const hit = state.goods.find(x => (x.name || "").toLowerCase() === g.name.toLowerCase());
+    if (!hit) {
+      state.goods.push(g);
+      changed = true;
+    } else {
+      const remoteNewer = g.updatedAt && (!hit.updatedAt || new Date(g.updatedAt) > new Date(hit.updatedAt));
+      if (remoteNewer) {
+        hit.defaultPrice = g.defaultPrice;
+        hit.defaultPiecesPerBox = g.defaultPiecesPerBox;
+        hit.category = g.category || hit.category;
+        if (g.imageBase64) hit.imageBase64 = g.imageBase64;
+        hit.updatedAt = g.updatedAt;
+        changed = true;
+      } else if (!hit.imageBase64 && g.imageBase64) {
+        hit.imageBase64 = g.imageBase64;
+        changed = true;
+      }
+    }
+  });
+
+  // 4. 合并客户档案
+  (pkg.clients || []).forEach(c => {
+    if (!c || !c.name) return;
+    if (!state.clients.some(x => (x.name || "").toLowerCase() === c.name.toLowerCase())) {
+      state.clients.push(c);
+      changed = true;
+    }
+  });
+
+  const nowStr = new Date().toTimeString().slice(0, 8);
+  state.syncConfig.lastSyncAt = nowStr;
+  if (changed) {
+    await persist(true);
+  }
+  return { added, updated, changed, timeStr: nowStr };
+}
+
+async function processSyncProtocolMessage(conn, msg) {
+  const cfg = state.syncConfig;
+  if (!cfg || !msg || !msg.type) return;
+
+  // === 主机端收到消息 ===
+  if (cfg.role === "host") {
+    if (msg.type === "PAIR_REQUEST") {
+      // 如果该设备此前已在已授权列表中且令牌有效，直接重连通过
+      const existing = cfg.approvedDevices.find(d => d.deviceId === msg.deviceId && msg.authToken && d.authToken === msg.authToken);
+      if (existing) {
+        existing.deviceName = msg.deviceName || existing.deviceName;
+        conn._authedDeviceId = existing.deviceId;
+        hostActiveConns.set(existing.deviceId, conn);
+        sendConnMessage(conn, { type: "AUTH_OK", hostName: cfg.deviceName, autoSync: existing.autoSync !== false });
+        if (existing.autoSync !== false) {
+          sendConnMessage(conn, { type: "SYNC_PUSH", requestReply: true, payload: buildSyncPayload() });
+        }
+        syncRuntimeStatus = `已连接授权设备「${existing.deviceName}」`;
+        render();
+        return;
+      }
+      // 放入主机待审批队列（由主机决定是否允许合并）
+      pendingPairReqs = pendingPairReqs.filter(r => r.deviceId !== msg.deviceId);
+      pendingPairReqs.push({
+        deviceId: msg.deviceId || ("dev_" + uuid().slice(0, 6)),
+        deviceName: msg.deviceName || "未知 iPhone/iPad",
+        conn,
+        requestedAt: new Date().toTimeString().slice(0, 5)
+      });
+      syncRuntimeStatus = `收到「${msg.deviceName}」的合并请求，请确认是否允许`;
+      render();
+      return;
+    }
+
+    if (msg.type === "AUTO_AUTH") {
+      const dev = cfg.approvedDevices.find(d => d.deviceId === msg.deviceId && d.authToken === msg.authToken);
+      if (!dev) {
+        sendConnMessage(conn, { type: "AUTH_REVOKED" });
+        setTimeout(() => { try { conn.close(); } catch(e) {} }, 300);
+        return;
+      }
+      dev.deviceName = msg.deviceName || dev.deviceName;
+      conn._authedDeviceId = dev.deviceId;
+      hostActiveConns.set(dev.deviceId, conn);
+      sendConnMessage(conn, { type: "AUTH_OK", hostName: cfg.deviceName, autoSync: dev.autoSync !== false });
+      syncRuntimeStatus = `已自动连接「${dev.deviceName}」`;
+      if (dev.autoSync !== false) {
+        sendConnMessage(conn, { type: "SYNC_PUSH", requestReply: true, payload: buildSyncPayload() });
+      }
+      render();
+      return;
+    }
+
+    if (msg.type === "SYNC_PUSH") {
+      const dev = cfg.approvedDevices.find(d => d.deviceId === conn._authedDeviceId);
+      if (!dev) {
+        sendConnMessage(conn, { type: "AUTH_REVOKED" });
+        return;
+      }
+      if (dev.autoSync === false && !msg.manualForce) return;
+      const res = await mergeIncomingLedger(msg.payload);
+      dev.lastSyncAt = res.timeStr;
+      await persist(true);
+      syncRuntimeStatus = `已与「${dev.deviceName}」自动合并（${res.timeStr}）`;
+      if (msg.requestReply) {
+        sendConnMessage(conn, { type: "SYNC_PUSH", requestReply: false, payload: buildSyncPayload() });
+      }
+      // 同步转发给主机下其他已授权在线设备
+      cfg.approvedDevices.forEach(other => {
+        if (other.deviceId !== dev.deviceId && other.autoSync !== false) {
+          const c2 = hostActiveConns.get(other.deviceId);
+          if (c2 && c2.open) sendConnMessage(c2, { type: "SYNC_PUSH", requestReply: false, payload: buildSyncPayload() });
+        }
+      });
+      render();
+      return;
+    }
+  }
+
+  // === 从机端收到消息 ===
+  if (cfg.role === "guest") {
+    if (msg.type === "PAIR_APPROVED") {
+      cfg.guestAuthToken = msg.authToken;
+      cfg.pairedHostName = msg.hostName || "主机";
+      cfg.pairedHostPin = msg.hostPin || cfg.pairedHostPin;
+      await persist(true);
+      syncRuntimeStatus = `主机「${cfg.pairedHostName}」已允许配对，正在自动合并账本...`;
+      sendConnMessage(conn, { type: "SYNC_PUSH", requestReply: true, payload: buildSyncPayload() });
+      render();
+      return;
+    }
+    if (msg.type === "PAIR_REJECTED") {
+      syncRuntimeStatus = "主机拒绝了本次配对合并请求";
+      cfg.pairedHostPin = "";
+      cfg.guestAuthToken = "";
+      cfg.role = "none";
+      await persist(true);
+      try { conn.close(); } catch(e) {}
+      guestHostConn = null;
+      render();
+      return;
+    }
+    if (msg.type === "AUTH_OK") {
+      cfg.pairedHostName = msg.hostName || cfg.pairedHostName || "主机";
+      await persist(true);
+      syncRuntimeStatus = msg.autoSync
+        ? `🟢 已连接主机「${cfg.pairedHostName}」· 自动同步中`
+        : `⏸ 已连接主机「${cfg.pairedHostName}」（主机已暂停自动同步）`;
+      render();
+      return;
+    }
+    if (msg.type === "AUTH_REVOKED") {
+      syncRuntimeStatus = "主机已移除本设备的同步授权";
+      cfg.role = "none";
+      cfg.pairedHostPin = "";
+      cfg.guestAuthToken = "";
+      await persist(true);
+      try { conn.close(); } catch(e) {}
+      guestHostConn = null;
+      render();
+      return;
+    }
+    if (msg.type === "SYNC_PUSH") {
+      if (cfg.guestAutoSync === false && !msg.manualForce) return;
+      const res = await mergeIncomingLedger(msg.payload);
+      syncRuntimeStatus = `🟢 已与主机「${cfg.pairedHostName || '主机'}」自动同步（${res.timeStr}）`;
+      if (msg.requestReply) {
+        sendConnMessage(conn, { type: "SYNC_PUSH", requestReply: false, payload: buildSyncPayload() });
+      }
+      render();
+      return;
+    }
+  }
+}
+
+function destroySyncPeer() {
+  pendingPairReqs = [];
+  hostActiveConns.forEach(c => { try { c.close(); } catch(e) {} });
+  hostActiveConns.clear();
+  if (guestHostConn) { try { guestHostConn.close(); } catch(e) {} guestHostConn = null; }
+  if (syncPeer) { try { syncPeer.destroy(); } catch(e) {} syncPeer = null; }
+}
+
+function initAutoSyncEngine() {
+  ensureSyncConfigInitialized();
+  const cfg = state.syncConfig;
+  if (typeof Peer === "undefined") {
+    syncRuntimeStatus = "离线模式运行中（联网后可自动配对同步）";
+    return;
+  }
+  if (cfg.role === "host" && cfg.hostPin) {
+    startHostPeer();
+  } else if (cfg.role === "guest" && cfg.pairedHostPin) {
+    startGuestPeer();
+  }
+}
+
+function startHostPeer() {
+  const cfg = state.syncConfig;
+  if (!cfg.hostPin) cfg.hostPin = generate6DigitPin();
+  destroySyncPeer();
+  syncRuntimeStatus = "正在开启主机配对通道...";
+  const pid = peerIdForPin(cfg.hostPin);
+  try {
+    syncPeer = new Peer(pid, { debug: 0 });
+  } catch(e) {
+    syncRuntimeStatus = "离线状态：本机记账正常，恢复网络后自动开启主机同步";
+    render();
+    return;
+  }
+
+  syncPeer.on("open", () => {
+    hostRetryCount = 0;
+    syncRuntimeStatus = `主机已就绪（配对码 ${formatPinDisplay(cfg.hostPin)}）· 等待授权设备连接`;
+    render();
+  });
+
+  syncPeer.on("connection", conn => {
+    conn.on("data", data => handleRawConnData(conn, data));
+    conn.on("close", () => {
+      if (conn._authedDeviceId) hostActiveConns.delete(conn._authedDeviceId);
+      pendingPairReqs = pendingPairReqs.filter(r => r.conn !== conn);
+      render();
+    });
+    conn.on("error", () => {
+      if (conn._authedDeviceId) hostActiveConns.delete(conn._authedDeviceId);
+      pendingPairReqs = pendingPairReqs.filter(r => r.conn !== conn);
+      render();
+    });
+  });
+
+  syncPeer.on("disconnected", () => {
+    try { if (syncPeer && !syncPeer.destroyed) syncPeer.reconnect(); } catch(e) {}
+  });
+
+  syncPeer.on("error", err => {
+    if (err && err.type === "unavailable-id") {
+      if (hostRetryCount < 2) {
+        hostRetryCount++;
+        setTimeout(() => { if (state.syncConfig.role === "host") startHostPeer(); }, 2500);
+      } else if (cfg.approvedDevices.length === 0) {
+        cfg.hostPin = generate6DigitPin();
+        persist(true);
+        hostRetryCount = 0;
+        setTimeout(() => startHostPeer(), 600);
+      } else {
+        syncRuntimeStatus = "主机通道重连中，请点右上角「重连刷新」";
+        render();
+      }
+    } else {
+      syncRuntimeStatus = "当前无网络或离线运行中（联网后自动恢复同步）";
+      render();
+    }
+  });
+}
+
+function startGuestPeer(isInitialPairRequest) {
+  const cfg = state.syncConfig;
+  if (!cfg.pairedHostPin) return;
+  destroySyncPeer();
+  syncRuntimeStatus = isInitialPairRequest ? "正在连接主机并发送配对请求..." : "正在自动连接已配对主机...";
+  render();
+
+  try {
+    syncPeer = new Peer({ debug: 0 });
+  } catch(e) {
+    syncRuntimeStatus = "当前处于离线状态（联网后将自动与主机同步）";
+    render();
+    return;
+  }
+
+  syncPeer.on("open", () => {
+    const conn = syncPeer.connect(peerIdForPin(cfg.pairedHostPin), { reliable: true });
+    guestHostConn = conn;
+    conn.on("open", () => {
+      if (cfg.guestAuthToken && !isInitialPairRequest) {
+        sendConnMessage(conn, {
+          type: "AUTO_AUTH",
+          deviceId: cfg.deviceId,
+          deviceName: cfg.deviceName,
+          authToken: cfg.guestAuthToken
+        });
+      } else {
+        syncRuntimeStatus = "⏳ 已发送请求，请在主机屏幕上点击「允许合并并自动同步」...";
+        sendConnMessage(conn, {
+          type: "PAIR_REQUEST",
+          deviceId: cfg.deviceId,
+          deviceName: cfg.deviceName,
+          authToken: cfg.guestAuthToken || ""
+        });
+      }
+      render();
+    });
+    conn.on("data", data => handleRawConnData(conn, data));
+    conn.on("close", () => {
+      if (guestHostConn === conn) guestHostConn = null;
+      if (cfg.role === "guest" && cfg.guestAuthToken) {
+        syncRuntimeStatus = "主机当前未打开页面（两台设备同时打开时将自动合并）";
+      }
+      render();
+    });
+  });
+
+  syncPeer.on("error", err => {
+    if (err && err.type === "peer-unavailable") {
+      syncRuntimeStatus = cfg.guestAuthToken
+        ? "主机当前未在线（主机打开账本后将自动双向同步）"
+        : "未找到该配对码对应的主机：请确认主机已打开「双机同步」且配对码输入正确";
+    } else {
+      syncRuntimeStatus = "离线记账中（恢复网络后自动连接主机同步）";
+    }
+    render();
+  });
+}
+
+// 启用主机模式并生成 6 位配对码
+async function activateHostMode() {
+  ensureSyncConfigInitialized();
+  state.syncConfig.role = "host";
+  if (!state.syncConfig.hostPin) state.syncConfig.hostPin = generate6DigitPin();
+  state.syncConfig.pairedHostPin = "";
+  state.syncConfig.guestAuthToken = "";
+  await persist(true);
+  startHostPeer();
+  render();
+}
+
+async function rotateHostPin() {
+  if (state.syncConfig.approvedDevices.length > 0) {
+    if (!confirm("更换新配对码后，旧配对码立即失效，此前已配对的设备也需要用新配对码重新授权。确认更换吗？")) return;
+    state.syncConfig.approvedDevices = [];
+  }
+  state.syncConfig.hostPin = generate6DigitPin();
+  await persist(true);
+  startHostPeer();
+  render();
+}
+
+function copyHostPin() {
+  const pin = state.syncConfig.hostPin || "";
+  navigator.clipboard.writeText(pin).then(() => alert(`已复制主机配对码：${pin}`));
+}
+
+async function approvePairRequest(devId) {
+  const req = pendingPairReqs.find(r => r.deviceId === devId);
+  if (!req) return;
+  pendingPairReqs = pendingPairReqs.filter(r => r.deviceId !== devId);
+
+  const authToken = uuid().replace(/-/g, "");
+  const nowStr = new Date().toTimeString().slice(0, 8);
+  state.syncConfig.approvedDevices = state.syncConfig.approvedDevices.filter(d => d.deviceId !== devId);
+  state.syncConfig.approvedDevices.unshift({
+    deviceId: req.deviceId,
+    deviceName: req.deviceName,
+    authToken,
+    autoSync: true,
+    pairedAt: fmtDate(new Date().toISOString()),
+    lastSyncAt: nowStr
+  });
+  await persist(true);
+
+  if (req.conn && req.conn.open) {
+    req.conn._authedDeviceId = req.deviceId;
+    hostActiveConns.set(req.deviceId, req.conn);
+    sendConnMessage(req.conn, {
+      type: "PAIR_APPROVED",
+      hostName: state.syncConfig.deviceName,
+      hostPin: state.syncConfig.hostPin,
+      authToken
+    });
+  }
+  syncRuntimeStatus = `已允许「${req.deviceName}」合并并开启自动同步`;
+  render();
+}
+
+function rejectPairRequest(devId) {
+  const req = pendingPairReqs.find(r => r.deviceId === devId);
+  pendingPairReqs = pendingPairReqs.filter(r => r.deviceId !== devId);
+  if (req && req.conn && req.conn.open) {
+    sendConnMessage(req.conn, { type: "PAIR_REJECTED" });
+    setTimeout(() => { try { req.conn.close(); } catch(e) {} }, 250);
+  }
+  render();
+}
+
+async function toggleApprovedDeviceAutoSync(devId) {
+  const dev = state.syncConfig.approvedDevices.find(d => d.deviceId === devId);
+  if (!dev) return;
+  dev.autoSync = !(dev.autoSync !== false);
+  await persist(true);
+  const conn = hostActiveConns.get(devId);
+  if (conn && conn.open) {
+    sendConnMessage(conn, { type: "AUTH_OK", hostName: state.syncConfig.deviceName, autoSync: dev.autoSync });
+    if (dev.autoSync) {
+      sendConnMessage(conn, { type: "SYNC_PUSH", requestReply: true, payload: buildSyncPayload() });
+    }
+  }
+  render();
+}
+
+async function revokeApprovedDevice(devId) {
+  const dev = state.syncConfig.approvedDevices.find(d => d.deviceId === devId);
+  if (!dev) return;
+  if (!confirm(`确认移除「${dev.deviceName}」的同步权限？移除后该设备将不再与主机自动合并。`)) return;
+  state.syncConfig.approvedDevices = state.syncConfig.approvedDevices.filter(d => d.deviceId !== devId);
+  await persist(true);
+  const conn = hostActiveConns.get(devId);
+  if (conn && conn.open) {
+    sendConnMessage(conn, { type: "AUTH_REVOKED" });
+    setTimeout(() => { try { conn.close(); } catch(e) {} }, 250);
+  }
+  hostActiveConns.delete(devId);
+  render();
+}
+
+function syncSingleApprovedDeviceNow(devId) {
+  const conn = hostActiveConns.get(devId);
+  if (!conn || !conn.open) return alert("该设备当前未在线，请在对方设备上也打开账本即可自动同步。");
+  sendConnMessage(conn, { type: "SYNC_PUSH", manualForce: true, requestReply: true, payload: buildSyncPayload() });
+}
+
+async function submitGuestPinConnect() {
+  const input = document.getElementById("guestPinInput");
+  const pin = (input ? input.value : "").replace(/\D/g, "");
+  if (pin.length !== 6) return alert("请输入主机上显示的 6 位数字配对码");
+  state.syncConfig.role = "guest";
+  state.syncConfig.pairedHostPin = pin;
+  state.syncConfig.guestAuthToken = "";
+  await persist(true);
+  startGuestPeer(true);
+}
+
+async function unpairFromHost() {
+  if (!confirm("确认解除与主机的配对自动同步吗？（本机已有账本数据会完整保留）")) return;
+  destroySyncPeer();
+  state.syncConfig.role = "none";
+  state.syncConfig.pairedHostPin = "";
+  state.syncConfig.pairedHostName = "";
+  state.syncConfig.guestAuthToken = "";
+  syncRuntimeStatus = "已解除配对同步";
+  await persist(true);
+  render();
+}
+
+async function stopHostMode() {
+  if (!confirm("确认关闭主机模式吗？（本机账本数据完整保留，暂停与其他设备实时同步）")) return;
+  destroySyncPeer();
+  state.syncConfig.role = "none";
+  syncRuntimeStatus = "已关闭主机同步模式";
+  await persist(true);
+  render();
+}
+
+async function saveSyncDeviceName(val) {
+  const clean = (val || "").trim();
+  if (!clean) return;
+  state.syncConfig.deviceName = clean;
+  await persist(true);
+}
+
+function triggerManualSyncAll() {
+  const cfg = state.syncConfig;
+  if (cfg.role === "host") {
+    let sent = 0;
+    cfg.approvedDevices.forEach(d => {
+      const c = hostActiveConns.get(d.deviceId);
+      if (c && c.open) {
+        sendConnMessage(c, { type: "SYNC_PUSH", manualForce: true, requestReply: true, payload: buildSyncPayload() });
+        sent++;
+      }
+    });
+    if (sent === 0) reconnectSyncNow();
+  } else if (cfg.role === "guest") {
+    if (guestHostConn && guestHostConn.open) {
+      sendConnMessage(guestHostConn, { type: "SYNC_PUSH", manualForce: true, requestReply: true, payload: buildSyncPayload() });
+    } else {
+      startGuestPeer(false);
+    }
+  }
+}
+
+function scheduleLiveSyncBroadcast() {
+  if (!state.syncConfig || state.syncConfig.role === "none") return;
+  clearTimeout(liveSyncTimer);
+  liveSyncTimer = setTimeout(() => {
+    const cfg = state.syncConfig;
+    if (cfg.role === "host") {
+      cfg.approvedDevices.forEach(d => {
+        if (d.autoSync !== false) {
+          const c = hostActiveConns.get(d.deviceId);
+          if (c && c.open) sendConnMessage(c, { type: "SYNC_PUSH", requestReply: false, payload: buildSyncPayload() });
+        }
+      });
+    } else if (cfg.role === "guest" && cfg.guestAutoSync !== false) {
+      if (guestHostConn && guestHostConn.open) {
+        sendConnMessage(guestHostConn, { type: "SYNC_PUSH", requestReply: false, payload: buildSyncPayload() });
+      }
+    }
+  }, 280);
+}
+
+function reconnectSyncNow() {
+  if (!state.syncConfig) return;
+  if (state.syncConfig.role === "host") startHostPeer();
+  else if (state.syncConfig.role === "guest" && state.syncConfig.pairedHostPin) {
+    startGuestPeer(!state.syncConfig.guestAuthToken);
+  }
+}
+
+// iOS 桌面 Web App 切回前台或定时保活时自动重连并同步
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && state.syncConfig && state.syncConfig.role !== "none") {
+    if (state.syncConfig.role === "host" && (!syncPeer || syncPeer.destroyed || syncPeer.disconnected)) {
+      startHostPeer();
+    } else if (state.syncConfig.role === "guest" && (!guestHostConn || !guestHostConn.open) && state.syncConfig.guestAuthToken) {
+      startGuestPeer(false);
+    }
+  }
+});
+
+setInterval(() => {
+  if (document.visibilityState !== "visible" || !state.syncConfig || !navigator.onLine) return;
+  if (state.syncConfig.role === "guest" && state.syncConfig.guestAuthToken && (!guestHostConn || !guestHostConn.open)) {
+    startGuestPeer(false);
+  } else if (state.syncConfig.role === "host" && (!syncPeer || syncPeer.destroyed)) {
+    startHostPeer();
+  }
+}, 10000);
+
+function renderSyncTab() {
+  ensureSyncConfigInitialized();
+  const cfg = state.syncConfig;
+
+  let html = `
+    <div class="card">
+      <div style="font-size:12px;color:var(--sub);margin-bottom:5px;">本机识别名称（配对时对方可见，可随时修改）</div>
+      <div class="row" style="gap:8px;">
+        <input id="syncDevNameInput" value="${esc(cfg.deviceName)}" placeholder="例如：老板主手机 iPhone / 展厅 iPad" onchange="saveSyncDeviceName(this.value)">
+        <button class="btn btn-ghost" style="white-space:nowrap;" onclick="saveSyncDeviceName(document.getElementById('syncDevNameInput').value);alert('本机名称已保存')">保存名称</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--sub);margin-top:7px;">
+        当前状态：<strong style="color:var(--blue);">${esc(syncRuntimeStatus)}</strong>
+      </div>
+    </div>`;
+
+  // 未开启状态：清晰二选一（我是主机生成配对码 vs 我输入主机配对码）
+  if (cfg.role === "none") {
+    html += `
+      <div class="card" style="border:1.5px solid var(--blue);">
+        <div class="row">
+          <strong style="font-size:16px;">👑 方式一：本机作为「主机」（控制合并权限）</strong>
+          <span class="badge b-paid">推荐主设备</span>
+        </div>
+        <p style="font-size:12.5px;color:var(--sub);line-height:1.55;margin:8px 0 12px;">
+          生成专属 <strong>6 位主机配对码</strong>。其他 iPhone / iPad 输入该配对码后，必须经您在本机点击<strong>「允许合并」</strong>才能配对；配对后两台设备只要打开就会<strong>自动双向同步全部订单与童装图片</strong>，且您可随时暂停或移除任何设备。
+        </p>
+        <button class="btn btn-primary" style="width:100%;" onclick="activateHostMode()">🔑 开启主机模式 · 生成 6 位配对码</button>
+      </div>
+
+      <div class="card">
+        <strong style="font-size:16px;">📲 方式二：连接主机（输入主机配对码自动同步）</strong>
+        <p style="font-size:12.5px;color:var(--sub);line-height:1.55;margin:8px 0 10px;">
+          在另一台作为主机的设备上查看 6 位配对码并填入下方，主机点击「允许」后即自动合并并保持同步：
+        </p>
+        <div class="row" style="gap:8px;">
+          <input id="guestPinInput" type="tel" maxlength="9" placeholder="输入主机 6 位配对码（如 682914）" style="font-size:16px;font-weight:700;letter-spacing:2px;text-align:center;">
+          <button class="btn btn-green" style="white-space:nowrap;" onclick="submitGuestPinConnect()">🔗 请求配对</button>
+        </div>
+      </div>`;
+  }
+
+  // 主机控制面板
+  else if (cfg.role === "host") {
+    const onlineCount = [...hostActiveConns.values()].filter(c => c && c.open).length;
+    html += `
+      <div class="card" style="border:1.5px solid var(--blue);">
+        <div class="row">
+          <strong style="font-size:16px;">👑 本机为主机 · 配对码</strong>
+          <span class="badge ${onlineCount>0?'b-paid':'b-partial'}">${onlineCount>0 ? `🟢 ${onlineCount} 台设备在线自动同步` : '等待配对设备上线'}</span>
+        </div>
+        <div class="pin-box">${formatPinDisplay(cfg.hostPin)}</div>
+        <div style="font-size:12px;color:var(--sub);text-align:center;margin-bottom:10px;">
+          在需要合并账本的另一台 iPhone / iPad「双机同步」页输入此配对码，并在本机点击允许
+        </div>
+        <div class="row" style="gap:8px;">
+          <button class="btn btn-primary" style="flex:1;" onclick="copyHostPin()">📋 复制配对码</button>
+          <button class="btn btn-ghost" style="flex:1;" onclick="rotateHostPin()">🔄 更换新配对码</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:8px;">
+          <strong>🛡 已授权同步的设备（由主机控制合并权限 · ${cfg.approvedDevices.length} 台）</strong>
+          ${onlineCount > 0 ? `<button class="btn btn-green" style="padding:5px 11px;font-size:12px;border-radius:99px;" onclick="triggerManualSyncAll()">🔄 全部立即同步</button>` : ''}
+        </div>
+        ${cfg.approvedDevices.length === 0 ? `
+          <div style="font-size:12.5px;color:var(--sub);padding:14px 4px;text-align:center;">
+            暂无已授权设备。当另一台设备输入上方 6 位配对码后，本页顶部会弹出「允许合并 / 拒绝」审批按钮。
+          </div>
+        ` : cfg.approvedDevices.map(dev => {
+          const conn = hostActiveConns.get(dev.deviceId);
+          const isOnline = !!(conn && conn.open);
+          const autoOn = dev.autoSync !== false;
+          return `
+            <div style="padding:11px 0;border-top:1px solid var(--border);">
+              <div class="row">
+                <div>
+                  <strong style="font-size:15px;">📱 ${esc(dev.deviceName)}</strong>
+                  <span class="badge ${isOnline?'b-paid':'b-partial'}" style="margin-left:6px;">${isOnline?'🟢 在线':'⚪ 离线（打开自动连）'}</span>
+                </div>
+                <button class="btn btn-red" style="padding:5px 10px;font-size:11.5px;border-radius:99px;" onclick="revokeApprovedDevice('${esc(dev.deviceId)}')">移除权限</button>
+              </div>
+              <div class="row" style="margin-top:8px;font-size:12px;color:var(--sub);">
+                <span>上次同步：${esc(dev.lastSyncAt || '刚刚')}</span>
+                <div class="row" style="gap:6px;">
+                  <button class="btn ${autoOn?'btn-green':'btn-ghost'}" style="padding:5px 10px;font-size:11.5px;border-radius:99px;" onclick="toggleApprovedDeviceAutoSync('${esc(dev.deviceId)}')">
+                    ${autoOn ? '⚡ 自动同步: 已开启' : '⏸ 自动同步: 已暂停'}
+                  </button>
+                  ${isOnline ? `<button class="btn btn-primary" style="padding:5px 10px;font-size:11.5px;border-radius:99px;" onclick="syncSingleApprovedDeviceNow('${esc(dev.deviceId)}')">立即合并</button>` : ''}
+                </div>
+              </div>
+            </div>`;
+        }).join("")}
+      </div>
+
+      <div class="card row">
+        <span style="font-size:12.5px;color:var(--sub);">如需改为连接其他主机，可关闭本机主机模式</span>
+        <button class="btn btn-red" style="padding:7px 12px;font-size:12px;" onclick="stopHostMode()">关闭主机模式</button>
+      </div>`;
+  }
+
+  // 从机已配对/等待主机批准面板
+  else if (cfg.role === "guest") {
+    const isConnected = !!(guestHostConn && guestHostConn.open);
+    const isAuthed = !!cfg.guestAuthToken;
+    html += `
+      <div class="card" style="border:1.5px solid ${isConnected && isAuthed ? 'var(--green)' : 'var(--blue)'};">
+        <div class="row">
+          <strong style="font-size:16px;">🔗 ${isAuthed ? `已配对主机：${esc(cfg.pairedHostName || '主机')}` : '等待主机确认配对...'}</strong>
+          <span class="badge ${isConnected && isAuthed ? 'b-paid' : 'b-partial'}">${isConnected ? (isAuthed ? '🟢 实时自动同步中' : '⏳ 待主机点击允许') : '⚪ 待主机上线'}</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--sub);margin:8px 0 12px;line-height:1.55;">
+          配对码：<strong>${formatPinDisplay(cfg.pairedHostPin)}</strong>
+          ${cfg.lastSyncAt ? ` · 最近同步：<strong>${esc(cfg.lastSyncAt)}</strong>` : ''}<br>
+          ${isAuthed
+            ? '两台设备已绑定！只要双方打开账本，新建订单、一键结清欠款或上传童装图片都会<strong>自动双向合并同步</strong>，无需再次输入配对码。'
+            : '请在主机屏幕上点击弹出的<strong>「✓ 允许合并并自动同步」</strong>按钮完成首次授权。'}
+        </div>
+        <div class="row" style="gap:8px;">
+          <button class="btn btn-green" style="flex:1;" onclick="triggerManualSyncAll()">🔄 立即双向合并同步</button>
+          <button class="btn btn-red" onclick="unpairFromHost()">解除配对</button>
+        </div>
+      </div>`;
+  }
+
+  // 底部兜底：离线文件导出导入（无网络环境下依然可 AirDrop 合并）
+  html += `
+    <div class="card" style="display:flex;flex-direction:column;gap:9px;">
+      <strong>📦 纯离线文件合并备份（无网络时隔空投送 AirDrop 备用）</strong>
+      <div class="row" style="gap:8px;">
+        <button class="btn btn-ghost" style="flex:1;" onclick="shareOrExportJSON()">📤 发送同步包 (.json)</button>
+        <label class="btn btn-ghost" style="flex:1;cursor:pointer;">
+          📥 导入合并包 (.json)
+          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+        </label>
+      </div>
+    </div>`;
+  return html;
+}
+
+// ==================== 5. 设置、新版 Safari 安装指引与报表导出 ====================
 function renderSettingsTab() {
   const onlineUrl = window.location.href.startsWith("http") ? window.location.href : "https://ambrooog.github.io/order-ledger/";
   return `
     <div class="card" style="border-color:var(--blue);">
-      <strong>📲 在线安装到任何 iPhone / iPad（Safari 添加到主屏幕）</strong>
-      <p style="font-size:12.5px;color:var(--sub);line-height:1.55;margin:6px 0 10px;">
-        将此在线网址发给您的 iPhone 或 iPad → 用 <strong>Safari</strong> 打开 → 点 <strong>「分享 ⬆️ → 添加到主屏幕」</strong>，即可在桌面生成独立 App 图标并<strong>100% 离线永久使用</strong>（无 7 天过期限制）：
-      </p>
+      <strong>📲 新版 iOS 26 Safari 安装到桌面步骤（永久离线 · 免 7 天重签）</strong>
+      <div style="background:var(--card2);border-radius:12px;padding:10px 12px;margin:9px 0;font-size:12.5px;line-height:1.65;">
+        <div><strong>1.</strong> 用 iPhone / iPad 的 <strong>Safari</strong> 打开下方网址</div>
+        <div><strong>2.</strong> 点击 Safari 底部悬浮地址栏右侧的 <strong>「⋯」三点按钮</strong>（iPad 可直接点顶栏「分享 ⬆️」）</div>
+        <div><strong>3.</strong> 在弹出菜单点 <strong>「分享 ⬆️」</strong> → 下滑点 <strong>「➕ 添加到主屏幕」</strong></div>
+        <div><strong>4.</strong> 确认开启 <strong>「以 Web App 打开」</strong> 开关 → 点右上角 <strong>「添加」</strong></div>
+      </div>
       <div class="row" style="gap:8px;">
         <input id="shareUrlBox" readonly value="${esc(onlineUrl)}" style="font-size:12.5px;">
         <button class="btn btn-primary" style="white-space:nowrap;" onclick="shareOnlineInstallLink()">分享链接</button>
@@ -1028,19 +1987,18 @@ function renderSettingsTab() {
     </div>
 
     <div class="card" style="display:flex;flex-direction:column;gap:10px;">
-      <strong>🔄 iPhone ↔ iPad 账本同步（含订单与童装图片）</strong>
-      <div style="font-size:12px;color:var(--sub);">点击「发送同步包」可通过隔空投送 (AirDrop) 或微信直接发给另一台设备导入双向合并：</div>
-      <button class="btn btn-primary" onclick="shareOrExportJSON()">📤 发送 / 导出完整同步数据包 (.json)</button>
-      <label class="btn btn-ghost" style="cursor:pointer;">
-        📥 导入合并同步数据包 (.json)
-        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
-      </label>
-    </div>
-
-    <div class="card" style="display:flex;flex-direction:column;gap:10px;">
       <strong>📊 导出 Excel 销售对账报表 (.csv 中文无乱码)</strong>
       <button class="btn btn-ghost" onclick="exportOrdersCSV()">导出《童装订单全部明细表.csv》</button>
       <button class="btn btn-ghost" onclick="exportClientsCSV()">导出《按客户已付/未付汇总表.csv》</button>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+      <strong>💾 离线完整备份存档 (.json，含全部订单与童装图片)</strong>
+      <button class="btn btn-primary" onclick="shareOrExportJSON()">📤 导出 / 发送完整离线备份包 (.json)</button>
+      <label class="btn btn-ghost" style="cursor:pointer;">
+        📥 导入恢复备份数据包 (.json)
+        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+      </label>
     </div>
 
     <div class="card row">
@@ -1253,6 +2211,8 @@ async function toggleOrderPaidStatus(id) {
 
 async function deleteOrder(id) {
   if (confirm("确认删除此笔童装订单？")) {
+    if (!state.deletedOrders) state.deletedOrders = [];
+    state.deletedOrders.push({ id, deletedAt: new Date().toISOString() });
     state.orders = state.orders.filter(x => x.id !== id);
     navView = null;
     await persist(); render();
@@ -1313,13 +2273,14 @@ async function saveGoodCatalog() {
   const price = Math.max(parseFloat(document.getElementById("gmPrice").value)||0, 0);
   const pack = Math.max(parseInt(document.getElementById("gmPack").value)||24, 1);
   const cat = document.getElementById("gmCategory").value.trim();
+  const nowIso = new Date().toISOString();
   if (editingGoodId) {
     const idx = state.goods.findIndex(x => x.id === editingGoodId);
     if (idx >= 0) {
-      state.goods[idx] = Object.assign(state.goods[idx], { name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64 });
+      state.goods[idx] = Object.assign(state.goods[idx], { name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64, updatedAt:nowIso });
     }
   } else {
-    state.goods.unshift({ id:uuid(), name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64 });
+    state.goods.unshift({ id:uuid(), name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64, updatedAt:nowIso });
   }
   await persist(); closeGoodModal(); render();
 }
