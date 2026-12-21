@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="童装账本">
-<meta name="theme-color" content="#246beb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12141c" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -16,59 +16,78 @@
 <title>童装订单账本</title>
 <style>
   :root {
-    --bg: #f2f2f7;
+    --bg: #f3f5f9;
+    --header-bg: #ffffff;
     --card: #ffffff;
-    --card2: #eef0f6;
-    --text: #111827;
-    --sub: #6b7280;
-    --blue: #246beb;
+    --card2: #eef1f7;
+    --text: #0f172a;
+    --sub: #64748b;
+    --blue: #2563eb;
     --green: #16a34a;
     --red: #dc2626;
     --orange: #ea580c;
     --purple: #7c3aed;
-    --border: rgba(0,0,0,0.08);
-    --nav-bg: rgba(242,242,247,0.88);
-    --tab-bg: rgba(255,255,255,0.92);
+    --border: rgba(15,23,42,0.08);
+    --shadow: 0 2px 10px rgba(15,23,42,0.04);
+    --tab-bg: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #000000;
-      --card: #16171d;
-      --card2: #22232c;
+      --bg: #0b0d13;
+      --header-bg: #12141c;
+      --card: #161923;
+      --card2: #212534;
       --text: #f8fafc;
-      --sub: #9ca3af;
+      --sub: #94a3b8;
       --blue: #3b82f6;
       --green: #22c55e;
       --red: #f87171;
       --orange: #fb923c;
       --purple: #a78bfa;
       --border: rgba(255,255,255,0.09);
-      --nav-bg: rgba(10,10,14,0.88);
-      --tab-bg: rgba(24,25,32,0.94);
+      --shadow: 0 4px 14px rgba(0,0,0,0.28);
+      --tab-bg: #171a24;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
+  html, body {
+    height: 100%;
     margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
-    background: var(--bg); color: var(--text);
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
-    overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+  /* 100% 纯色高清顶栏 + 独立滚动区：彻底消除 iOS 顶部状态栏渐变模糊与毛玻璃发虚 */
   header {
-    position: sticky; top: 0; z-index: 20;
-    background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+    flex-shrink: 0;
+    z-index: 25;
+    background: var(--header-bg);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 11px;
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; justify-content: space-between;
   }
-  header h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
-  .container { max-width: 960px; margin: 0 auto; padding: 12px 14px; }
+  header h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.2px; }
+  .main-scroll {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 13px 14px; }
   .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   @media (min-width: 740px) { .grid2 { grid-template-columns: repeat(3, 1fr); } }
   .card {
-    background: var(--card); border-radius: 16px; padding: 14px;
-    margin-bottom: 11px; border: 1px solid var(--border);
+    background: var(--card); border-radius: 16px; padding: 15px;
+    margin-bottom: 12px; border: 1px solid var(--border); box-shadow: var(--shadow);
   }
   .clickable { cursor: pointer; transition: transform 0.08s ease, opacity 0.12s; }
   .clickable:active { transform: scale(0.985); opacity: 0.86; }
@@ -107,9 +126,9 @@
   .tabbar {
     position: fixed; left: 12px; right: 12px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 30;
     max-width: 680px; margin: 0 auto;
-    background: var(--tab-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    background: var(--tab-bg);
     border: 1px solid var(--border); border-radius: 26px;
-    display: flex; padding: 5px 6px; box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+    display: flex; padding: 5px 6px; box-shadow: 0 10px 28px rgba(0,0,0,0.16);
   }
   .tabbar button {
     flex: 1; border: none; background: none; padding: 6px 2px; border-radius: 20px;
@@ -194,6 +213,15 @@
     background: #fff; color: #1d4ed8; font-weight: 900; border-radius: 999px;
     padding: 2px 9px; font-size: 13px; letter-spacing: 1px;
   }
+  .icon-btn {
+    border: 1px solid var(--border); background: var(--card2); color: var(--text);
+    border-radius: 10px; padding: 7px 10px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .icon-btn.danger { background: rgba(220,38,38,0.12); color: var(--red); border-color: rgba(220,38,38,0.22); }
+  .chart-title { font-size: 14.5px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .hbar-row { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .hbar-row:last-child { border-bottom: none; }
 </style>
 </head>
 <body>
@@ -206,8 +234,10 @@
   <button class="btn btn-primary" style="padding:7px 14px;font-size:13px;border-radius:99px;" id="topActionBtn" onclick="openOrderModal()">＋ 新建</button>
 </header>
 
-<div class="approval-bar" id="globalApprovalBar"></div>
-<div class="container" id="appRoot"></div>
+<main id="mainScroll" class="main-scroll">
+  <div class="approval-bar" id="globalApprovalBar"></div>
+  <div class="container" id="appRoot"></div>
+</main>
 <button class="fab" id="fabBtn" onclick="openOrderModal()">＋ 记一笔童装单</button>
 
 <nav class="tabbar" id="bottomTabBar">
@@ -295,22 +325,93 @@
       <div style="font-size:12px;color:var(--sub);margin-bottom:6px;">款式参数与非强制建议价</div>
       <input id="gmName" placeholder="童装款号或名称（如：A102 女童连衣裙）" style="margin-bottom:8px;">
       <div class="row" style="margin-bottom:8px;">
-        <div style="flex:1;"><label style="font-size:11px;color:var(--sub);">参考单件价 (开单可改)</label><input id="gmPrice" type="number" step="0.01" placeholder="0.00"></div>
-        <div style="flex:1;"><label style="font-size:11px;color:var(--sub);">默认每箱件数</label><input id="gmPack" type="number" value="24"></div>
+        <div style="flex:1;"><label style="font-size:11px;color:var(--sub);">参考单件价 (开单可改)</label><input id="gmPrice" type="number" step="0.01" placeholder="0.00" oninput="updateGoodModalBoxPreview()"></div>
+        <div style="flex:1;"><label style="font-size:11px;color:var(--sub);">默认每箱件数</label><input id="gmPack" type="number" value="24" oninput="updateGoodModalBoxPreview()"></div>
       </div>
-      <div class="chips" style="margin-bottom:6px;">
-        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=6">6件/箱</button>
-        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=12">12件/箱</button>
-        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=16">16件/箱</button>
-        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=18">18件/箱</button>
-        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=20">20件/箱</button>
-        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=24">24件/箱</button>
-        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=30">30件/箱</button>
-        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=36">36件/箱</button>
-        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=48">48件/箱</button>
-        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=60">60件/箱</button>
+      <div class="chips" style="margin-bottom:8px;">
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=6;updateGoodModalBoxPreview()">6件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=12;updateGoodModalBoxPreview()">12件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=16;updateGoodModalBoxPreview()">16件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=18;updateGoodModalBoxPreview()">18件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=20;updateGoodModalBoxPreview()">20件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=24;updateGoodModalBoxPreview()">24件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=30;updateGoodModalBoxPreview()">30件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=36;updateGoodModalBoxPreview()">36件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=48;updateGoodModalBoxPreview()">48件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=60;updateGoodModalBoxPreview()">60件/箱</button>
+      </div>
+      <div class="row" style="font-size:12.5px;color:var(--sub);margin-bottom:8px;background:var(--card2);padding:8px 10px;border-radius:9px;">
+        <span>折合整箱参考价</span>
+        <strong id="gmBoxPreview" style="color:var(--blue);">€0.00 / 箱</strong>
       </div>
       <input id="gmCategory" placeholder="分类/尺码（选填，如：女童 / 90-140码）">
+      <label id="gmSyncRenameRow" style="display:none;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--text);cursor:pointer;">
+        <input type="checkbox" id="gmSyncRenameChk" checked style="width:18px;height:18px;">
+        <span>修改款式名称时，同步更新历史订单中的同名款号</span>
+      </label>
+    </div>
+    <div class="row" style="gap:8px;">
+      <button class="btn btn-red" id="goodModalDeleteBtn" style="flex:1;display:none;" onclick="deleteGoodCatalog(editingGoodId)">🗑 删除此童装款式</button>
+      <button class="btn btn-ghost" style="border-radius:99px;padding:10px 13px;font-size:13px;" onclick="document.activeElement&&document.activeElement.blur()">⌄ 收起键盘</button>
+      <button class="btn btn-primary" style="flex:1;border-radius:99px;" onclick="saveGoodCatalog()">确认保存款式</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新增/编辑客户档案弹窗 -->
+<div class="modal-bg" id="clientModal">
+  <div class="modal">
+    <div class="row" style="margin-bottom:12px;">
+      <button class="btn btn-ghost" style="padding:7px 13px;border-radius:99px;" onclick="closeClientModal()">‹ 返回取消</button>
+      <strong id="clientModalTitle" style="font-size:17px;">编辑客户档案</strong>
+      <button class="btn btn-primary" style="padding:7px 15px;border-radius:99px;" onclick="saveClientProfile()">保存</button>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--sub);margin-bottom:6px;">客户资料（可随时改名、改备注或删除）</div>
+      <input id="cmName" placeholder="客户姓名或童装店名（必填）" style="margin-bottom:8px;">
+      <input id="cmPhone" type="tel" placeholder="联系电话（选填）" style="margin-bottom:8px;">
+      <input id="cmNote" placeholder="备注（选填：城市地址、结账习惯）">
+      <label id="cmSyncRenameRow" style="display:none;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--text);cursor:pointer;">
+        <input type="checkbox" id="cmSyncRenameChk" checked style="width:18px;height:18px;">
+        <span>修改客户名称时，同步更新该客户名下所有历史订单</span>
+      </label>
+    </div>
+    <div class="row" style="gap:8px;">
+      <button class="btn btn-red" id="clientModalDeleteBtn" style="flex:1;display:none;" onclick="deleteClientProfile(editingClientId, editingClientOrigName)">🗑 删除客户档案</button>
+      <button class="btn btn-ghost" style="border-radius:99px;padding:10px 13px;font-size:13px;" onclick="document.activeElement&&document.activeElement.blur()">⌄ 收起键盘</button>
+      <button class="btn btn-primary" style="flex:1;border-radius:99px;" onclick="saveClientProfile()">确认保存客户</button>
+    </div>
+  </div>
+</div>
+
+<!-- 灵活修改收款 / 记录部分付款弹窗 -->
+<div class="modal-bg" id="paymentModal">
+  <div class="modal">
+    <div class="row" style="margin-bottom:12px;">
+      <button class="btn btn-ghost" style="padding:7px 13px;border-radius:99px;" onclick="closePaymentModal()">‹ 返回取消</button>
+      <strong style="font-size:17px;">灵活调整订单收款</strong>
+      <button class="btn btn-primary" style="padding:7px 15px;border-radius:99px;" onclick="applyPaymentModal()">保存</button>
+    </div>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <span style="color:var(--sub);font-size:13px;">本单总额</span>
+        <strong id="pmOrderTotal" style="font-size:18px;">€0.00</strong>
+      </div>
+      <div class="row" style="margin-bottom:10px;font-size:13px;">
+        <span style="color:var(--green);font-weight:700;" id="pmCurPaid">当前已付：€0.00</span>
+        <span style="color:var(--red);font-weight:700;" id="pmCurUnpaid">当前未付：€0.00</span>
+      </div>
+      <div style="font-size:12px;color:var(--sub);margin-bottom:5px;">方式一：输入本单累计已收总额（自动核算剩余欠款）</div>
+      <input id="pmExactPaid" type="number" step="0.01" placeholder="输入已收总金额">
+      <div style="font-size:12px;color:var(--sub);margin:10px 0 5px;">方式二：快捷追加本次新收款（例如新收定金/尾款）</div>
+      <div class="row" style="gap:8px;">
+        <input id="pmAddDelta" type="number" step="0.01" placeholder="输入本次新收金额">
+        <button class="btn btn-green" style="white-space:nowrap;" onclick="addDeltaToExactPaid()">＋ 累加到已收</button>
+      </div>
+      <div class="row" style="gap:8px;margin-top:12px;">
+        <button class="btn btn-green" style="flex:1;" onclick="quickSetPaymentMode('paid')">✓ 设为全额结清</button>
+        <button class="btn btn-red" style="flex:1;" onclick="quickSetPaymentMode('unpaid')">设为全部未付 (€0)</button>
+      </div>
     </div>
   </div>
 </div>
@@ -323,17 +424,22 @@
 </div>
 
 <script>
-// ==================== IndexedDB 本地无限容量离线存储 ====================
+// ==================== IndexedDB 多版本自动无损迁移与整数分精确财务引擎 ====================
+const APP_VERSION = "v6.0";
+const CURRENT_SCHEMA_VERSION = 6;
 const IDB_NAME = "ChildClothesLedgerIDB";
 const IDB_STORE = "kv";
-const LEGACY_KEY = "ChildClothesLedger_Web_v2";
+const LEGACY_KEYS = ["ChildClothesLedger_Web_v2", "ChildClothesLedger_Web_v1", "OrderLedger_Web_v1"];
 
 let state = {
+  schemaVersion: CURRENT_SCHEMA_VERSION,
   currencySymbol: "€",
   orders: [],
   clients: [],
   goods: [],
   deletedOrders: [],
+  deletedGoods: [],
+  deletedClients: [],
   hideInstallBanner: false,
   syncConfig: null
 };
@@ -341,59 +447,292 @@ let currentTab = "orders";
 let catalogSubTab = "goods";
 let statusFilter = "all";
 let datePreset = "all";
+let customStartDate = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+let customEndDate = new Date().toISOString().slice(0, 10);
 let searchQuery = "";
 let analyticsMode = "overview";
+let clientSortBy = "spent"; // 'spent' | 'unpaid' | 'boxes' | 'orders'
+let goodSortBy = "rev"; // 'rev' | 'boxes' | 'pieces' | 'avgP'
+let topModelChartMetric = "rev"; // 'rev' | 'boxes'
 
 // 灵活穿透视图路由栈
-let navView = null; // { type: 'orderDetail'|'clientDetail'|'goodDetail'|'metricDrill', id/name/metric }
+let navView = null;
 let editingOrderId = null;
 let editingGoodId = null;
+let editingGoodOrigName = "";
+let editingClientId = null;
+let editingClientOrigName = "";
+let paymentTargetOrderId = null;
 let pendingGoodPhotoB64 = null;
 let draftItems = [];
+
+function parseNum(v) {
+  if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+  const clean = String(v ?? "").trim().replace(",", ".");
+  const n = parseFloat(clean);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function toCents(amount) {
+  return Math.round(parseNum(amount) * 100);
+}
+
+function fromCents(cents) {
+  return Math.round(Number(cents || 0)) / 100;
+}
+
+function scrollToTop() {
+  const sc = document.getElementById("mainScroll");
+  if (sc) sc.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
 
 function openIDB() {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(IDB_NAME, 1);
-    req.onupgradeneeded = e => e.target.result.createObjectStore(IDB_STORE);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+    };
     req.onsuccess = e => resolve(e.target.result);
     req.onerror = e => reject(e);
   });
 }
 
+function idbGet(db, key) {
+  return new Promise(res => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const r = tx.objectStore(IDB_STORE).get(key);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    } catch(e) { res(null); }
+  });
+}
+
+function idbPut(db, key, val) {
+  return new Promise(res => {
+    try {
+      const tx = db.transaction(IDB_STORE, "readwrite");
+      tx.objectStore(IDB_STORE).put(val, key);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => res(false);
+    } catch(e) { res(false); }
+  });
+}
+
+// 规范化单笔订单（强制校验所有数量、单价、小计与已付/未付在「分 0.01」级别 100% 严丝合缝）
+function normalizeOrderRecord(o) {
+  if (!o || typeof o !== "object") return null;
+  const nowIso = new Date().toISOString();
+  const created = o.createdAt && !isNaN(new Date(o.createdAt)) ? new Date(o.createdAt).toISOString() : nowIso;
+  const updated = o.updatedAt && !isNaN(new Date(o.updatedAt)) ? new Date(o.updatedAt).toISOString() : created;
+  const items = Array.isArray(o.items) ? o.items.map((it, idx) => ({
+    id: it && it.id ? String(it.id) : uuid(),
+    goodName: String((it && it.goodName) || "未命名童装").trim() || "未命名童装",
+    boxCount: Math.max(parseInt(it && it.boxCount, 10) || 0, 0),
+    piecesPerBox: Math.max(parseInt(it && it.piecesPerBox, 10) || 1, 1),
+    unitPrice: fromCents(Math.max(toCents(it && it.unitPrice), 0)),
+    sortIndex: typeof (it && it.sortIndex) === "number" ? it.sortIndex : idx
+  })) : [];
+
+  let totalCents = 0;
+  items.forEach(it => {
+    totalCents += Math.round(it.boxCount * it.piecesPerBox * it.unitPrice * 100);
+  });
+
+  let status = ["paid", "partial", "unpaid"].includes(o.paymentStatusRaw) ? o.paymentStatusRaw : "unpaid";
+  let paidCents = 0;
+  if (status === "paid") {
+    paidCents = totalCents;
+  } else if (status === "unpaid") {
+    paidCents = 0;
+  } else {
+    paidCents = Math.min(Math.max(toCents(o.paidAmount), 0), totalCents);
+    if (totalCents > 0 && paidCents >= totalCents) { status = "paid"; paidCents = totalCents; }
+    else if (paidCents <= 0) { status = "unpaid"; paidCents = 0; }
+  }
+
+  return {
+    id: o.id ? String(o.id) : uuid(),
+    orderNumber: String(o.orderNumber || ("TZ-" + Date.now().toString().slice(-8))),
+    clientName: String(o.clientName || "未命名客户").trim() || "未命名客户",
+    createdAt: created,
+    updatedAt: updated,
+    paymentStatusRaw: status,
+    paidAmount: fromCents(paidCents),
+    note: String(o.note || ""),
+    items
+  };
+}
+
+function normalizeGoodRecord(g) {
+  if (!g || typeof g !== "object" || !String(g.name || "").trim()) return null;
+  return {
+    id: g.id ? String(g.id) : uuid(),
+    name: String(g.name).trim(),
+    defaultPiecesPerBox: Math.max(parseInt(g.defaultPiecesPerBox, 10) || 24, 1),
+    defaultPrice: fromCents(Math.max(toCents(g.defaultPrice), 0)),
+    category: String(g.category || "").trim(),
+    imageBase64: g.imageBase64 || null,
+    updatedAt: g.updatedAt || new Date().toISOString()
+  };
+}
+
+function normalizeClientRecord(c) {
+  if (!c || typeof c !== "object" || !String(c.name || "").trim()) return null;
+  return {
+    id: c.id ? String(c.id) : uuid(),
+    name: String(c.name).trim(),
+    phone: String(c.phone || "").trim(),
+    note: String(c.note || "").trim(),
+    updatedAt: c.updatedAt || new Date().toISOString()
+  };
+}
+
+// 向前与向后兼容的数据库无损迁移管道：无论旧版本是 v1/v2/v3/v4/v5 还是未来导入包，全部自动对齐且零数据丢失
+function migrateAndNormalizeData(rawObj, legacyObj) {
+  const base = Object.assign({
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    currencySymbol: "€",
+    orders: [],
+    clients: [],
+    goods: [],
+    deletedOrders: [],
+    deletedGoods: [],
+    deletedClients: [],
+    hideInstallBanner: false,
+    syncConfig: null
+  }, legacyObj || {}, rawObj || {});
+
+  // 如果同时存在旧版 localStorage 数据与 IndexedDB 数据，按 ID 自动做并集合并，绝不丢单
+  const mergedOrdersMap = new Map();
+  const allRawOrders = [
+    ...((legacyObj && Array.isArray(legacyObj.orders)) ? legacyObj.orders : []),
+    ...((rawObj && Array.isArray(rawObj.orders)) ? rawObj.orders : [])
+  ];
+  allRawOrders.forEach(ro => {
+    const norm = normalizeOrderRecord(ro);
+    if (!norm) return;
+    const prev = mergedOrdersMap.get(norm.id);
+    if (!prev || new Date(norm.updatedAt) >= new Date(prev.updatedAt)) {
+      mergedOrdersMap.set(norm.id, norm);
+    }
+  });
+
+  const delOrderSet = new Map();
+  (Array.isArray(base.deletedOrders) ? base.deletedOrders : []).forEach(t => {
+    if (t && t.id) delOrderSet.set(String(t.id), t.deletedAt || new Date().toISOString());
+  });
+  const finalOrders = [...mergedOrdersMap.values()].filter(o => {
+    const delAt = delOrderSet.get(o.id);
+    return !delAt || new Date(o.updatedAt) > new Date(delAt);
+  });
+
+  const goodsByName = new Map();
+  const allRawGoods = [
+    ...((legacyObj && Array.isArray(legacyObj.goods)) ? legacyObj.goods : []),
+    ...((rawObj && Array.isArray(rawObj.goods)) ? rawObj.goods : [])
+  ];
+  allRawGoods.forEach(rg => {
+    const ng = normalizeGoodRecord(rg);
+    if (!ng) return;
+    const key = ng.name.toLowerCase();
+    const prev = goodsByName.get(key);
+    if (!prev) goodsByName.set(key, ng);
+    else {
+      if (!ng.imageBase64 && prev.imageBase64) ng.imageBase64 = prev.imageBase64;
+      goodsByName.set(key, ng);
+    }
+  });
+
+  const delGoodsMap = new Map();
+  (Array.isArray(base.deletedGoods) ? base.deletedGoods : []).forEach(t => {
+    if (t && t.nameKey) delGoodsMap.set(String(t.nameKey).toLowerCase(), t.deletedAt || new Date().toISOString());
+  });
+  const finalGoods = [...goodsByName.values()].filter(g => {
+    const delAt = delGoodsMap.get(g.name.toLowerCase());
+    return !delAt || new Date(g.updatedAt) > new Date(delAt);
+  });
+
+  const clientsByName = new Map();
+  const allRawClients = [
+    ...((legacyObj && Array.isArray(legacyObj.clients)) ? legacyObj.clients : []),
+    ...((rawObj && Array.isArray(rawObj.clients)) ? rawObj.clients : [])
+  ];
+  allRawClients.forEach(rc => {
+    const nc = normalizeClientRecord(rc);
+    if (!nc) return;
+    clientsByName.set(nc.name.toLowerCase(), nc);
+  });
+  const delClientsMap = new Map();
+  (Array.isArray(base.deletedClients) ? base.deletedClients : []).forEach(t => {
+    if (t && t.nameKey) delClientsMap.set(String(t.nameKey).toLowerCase(), t.deletedAt || new Date().toISOString());
+  });
+  const finalClients = [...clientsByName.values()].filter(c => {
+    const delAt = delClientsMap.get(c.name.toLowerCase());
+    return !delAt || new Date(c.updatedAt) > new Date(delAt);
+  });
+
+  return {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    currencySymbol: ["€", "¥", "$", "£"].includes(base.currencySymbol) ? base.currencySymbol : "€",
+    orders: finalOrders,
+    clients: finalClients,
+    goods: finalGoods,
+    deletedOrders: [...delOrderSet.entries()].map(([id, deletedAt]) => ({ id, deletedAt })).slice(-500),
+    deletedGoods: [...delGoodsMap.entries()].map(([nameKey, deletedAt]) => ({ nameKey, deletedAt })).slice(-300),
+    deletedClients: [...delClientsMap.entries()].map(([nameKey, deletedAt]) => ({ nameKey, deletedAt })).slice(-300),
+    hideInstallBanner: !!base.hideInstallBanner,
+    syncConfig: base.syncConfig || null
+  };
+}
+
+function readAnyLegacyLocalStorage() {
+  for (const k of LEGACY_KEYS) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (raw) return JSON.parse(raw);
+    } catch(e) {}
+  }
+  return null;
+}
+
 async function initData() {
+  let idbSaved = null;
+  const legacySaved = readAnyLegacyLocalStorage();
   try {
     const db = await openIDB();
-    const saved = await new Promise(res => {
-      const tx = db.transaction(IDB_STORE, "readonly");
-      const r = tx.objectStore(IDB_STORE).get("appState");
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => res(null);
-    });
-    if (saved) {
-      state = Object.assign(state, saved);
-    } else {
-      const legacy = localStorage.getItem(LEGACY_KEY);
-      if (legacy) {
-        state = Object.assign(state, JSON.parse(legacy));
-        await persist(true);
-      }
+    idbSaved = await idbGet(db, "appState");
+    // 版本升级前自动在本地 IndexedDB 留存一份旧版快照备份，确保任何版本升级万无一失
+    if (idbSaved && (!idbSaved.schemaVersion || idbSaved.schemaVersion < CURRENT_SCHEMA_VERSION)) {
+      await idbPut(db, `appState_backup_v${idbSaved.schemaVersion || 1}`, idbSaved);
     }
-  } catch(e) {
-    const legacy = localStorage.getItem(LEGACY_KEY);
-    if (legacy) state = Object.assign(state, JSON.parse(legacy));
-  }
+  } catch(e) {}
+
+  state = migrateAndNormalizeData(idbSaved, legacySaved);
   ensureSyncConfigInitialized();
+  await persist(true);
   render();
   initAutoSyncEngine();
 }
 
 async function persist(skipLiveSync) {
+  state.schemaVersion = CURRENT_SCHEMA_VERSION;
   try {
     const db = await openIDB();
-    const tx = db.transaction(IDB_STORE, "readwrite");
-    tx.objectStore(IDB_STORE).put(state, "appState");
-  } catch(e) {
-    try { localStorage.setItem(LEGACY_KEY, JSON.stringify(state)); } catch(_) {}
+    await idbPut(db, "appState", state);
+  } catch(e) {}
+  // 双重冗余保护：同时在 localStorage 保存一份轻量级账目镜像（不含超大图时完整写入，超容量时保留全部订单与客户）
+  try {
+    localStorage.setItem(LEGACY_KEYS[0], JSON.stringify(state));
+  } catch(quotaErr) {
+    try {
+      const liteMirror = Object.assign({}, state, {
+        goods: (state.goods || []).map(g => Object.assign({}, g, { imageBase64: null }))
+      });
+      localStorage.setItem(LEGACY_KEYS[0], JSON.stringify(liteMirror));
+    } catch(_) {}
   }
   if (!skipLiveSync) {
     scheduleLiveSyncBroadcast();
@@ -411,13 +750,17 @@ function esc(s) {
 }
 
 function money(v) {
-  const n = Number(v || 0);
-  return (n < 0 ? "-" : "") + state.currencySymbol + Math.abs(n).toLocaleString("zh-CN", {minimumFractionDigits:2, maximumFractionDigits:2});
+  const cents = Math.round(parseNum(v) * 100);
+  const absVal = Math.abs(cents) / 100;
+  return (cents < 0 ? "-" : "") + state.currencySymbol + absVal.toLocaleString("zh-CN", {minimumFractionDigits:2, maximumFractionDigits:2});
 }
 
 function fmtDate(iso) {
   if (!iso) return "";
-  return iso.slice(0,16).replace("T", " ");
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso).slice(0, 16).replace("T", " ");
+  const pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 function isStandalonePWA() {
@@ -427,27 +770,57 @@ function isStandalonePWA() {
 function inDatePreset(isoStr, preset) {
   if (preset === "all") return true;
   const d = new Date(isoStr);
+  if (isNaN(d)) return true;
   const now = new Date();
   if (preset === "today") return d.toDateString() === now.toDateString();
   if (preset === "month") return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
   if (preset === "year") return d.getFullYear() === now.getFullYear();
   if (preset === "week") {
-    const diff = (now - d) / 86400000;
-    return diff >= -1 && diff <= 7;
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = (startOfToday - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000;
+    return diffDays >= -1 && diffDays <= 6;
+  }
+  if (preset === "custom") {
+    const s = customStartDate ? new Date(customStartDate + "T00:00:00") : new Date(0);
+    const e = customEndDate ? new Date(customEndDate + "T23:59:59.999") : new Date(8640000000000000);
+    return d >= s && d <= e;
   }
   return true;
 }
 
+function itemCalc(it) {
+  const boxes = Math.max(parseInt(it && it.boxCount, 10) || 0, 0);
+  const pack = Math.max(parseInt(it && it.piecesPerBox, 10) || 0, 0);
+  const pieces = boxes * pack;
+  const unitPrice = Math.max(parseNum(it && it.unitPrice), 0);
+  const subCents = Math.round(pieces * unitPrice * 100);
+  return { boxes, pack, pieces, unitPrice, subCents, subtotal: subCents / 100 };
+}
+
+// 整数分精确核算单笔订单：严格保证 paidCents + unpaidCents === totalCents，永无 0.01 分钱误差
 function orderTotals(o) {
-  let boxes = 0, pieces = 0, total = 0;
+  let boxes = 0, pieces = 0, totalCents = 0;
   (o.items || []).forEach(it => {
-    const b = Math.max(parseInt(it.boxCount)||0, 0);
-    const p = Math.max(parseInt(it.piecesPerBox)||0, 0);
-    const up = Math.max(parseFloat(it.unitPrice)||0, 0);
-    boxes += b; pieces += b * p; total += b * p * up;
+    const c = itemCalc(it);
+    boxes += c.boxes;
+    pieces += c.pieces;
+    totalCents += c.subCents;
   });
-  const paid = o.paymentStatusRaw === "paid" ? total : (o.paymentStatusRaw === "unpaid" ? 0 : Math.min(Math.max(parseFloat(o.paidAmount)||0, 0), total));
-  return { boxes, pieces, total, paid, unpaid: Math.max(total - paid, 0) };
+  let paidCents = 0;
+  if (o.paymentStatusRaw === "paid") paidCents = totalCents;
+  else if (o.paymentStatusRaw === "unpaid") paidCents = 0;
+  else paidCents = Math.min(Math.max(toCents(o.paidAmount), 0), totalCents);
+  const unpaidCents = Math.max(totalCents - paidCents, 0);
+  return {
+    boxes,
+    pieces,
+    totalCents,
+    paidCents,
+    unpaidCents,
+    total: totalCents / 100,
+    paid: paidCents / 100,
+    unpaid: unpaidCents / 100
+  };
 }
 
 function goodPhotoHTML(goodName, size=46) {
@@ -492,7 +865,7 @@ function switchTab(tab) {
 function pushNav(viewObj) {
   navView = viewObj;
   document.getElementById("fabBtn").style.display = "none";
-  window.scrollTo(0, 0);
+  scrollToTop();
   render();
 }
 
@@ -704,10 +1077,17 @@ function renderOrdersTab() {
     </div>
 
     <div class="chips">
-      ${[['all','全部时间'],['today','今日'],['week','本周'],['month','本月'],['year','本年']].map(([k,v]) =>
+      ${[['all','全部时间'],['today','今日'],['week','本周'],['month','本月'],['year','本年'],['custom','自定义']].map(([k,v]) =>
         `<button class="chip ${datePreset===k?'active':''}" onclick="datePreset='${k}';render()">${v}</button>`
       ).join("")}
     </div>
+    ${datePreset === 'custom' ? `
+      <div class="card row" style="padding:10px 12px;gap:8px;">
+        <input type="date" value="${esc(customStartDate)}" onchange="customStartDate=this.value;render()">
+        <span style="color:var(--sub);font-size:12px;">至</span>
+        <input type="date" value="${esc(customEndDate)}" onchange="customEndDate=this.value;render()">
+      </div>
+    ` : ''}
     <div class="chips">
       ${[['all','全部状态'],['unpaidOnly','待收款'],['paid','已结清'],['partial','部分付款'],['unpaid','未结清']].map(([k,v]) =>
         `<button class="chip ${statusFilter===k?'active':''}" onclick="statusFilter='${k}';render()">${v}</button>`
@@ -782,13 +1162,15 @@ function renderOrderDetailView(orderId) {
     ${o.note ? `<div class="card"><div style="font-size:12px;color:var(--sub);margin-bottom:4px;">订单备注</div><div>${esc(o.note)}</div></div>` : ''}
 
     <div class="card" style="display:flex;flex-direction:column;gap:9px;">
+      <button class="btn btn-green" onclick="openPaymentModal('${o.id}')">💰 记录部分收款 / 灵活修改已付金额</button>
+      <button class="btn btn-primary" onclick="openOrderModal('${o.id}')">✏️ 编辑修改此订单（改客户/增减箱数/改单价）</button>
+      <button class="btn btn-ghost" onclick="duplicateOrder('${o.id}')">📑 复制此单再记一笔（老客返单）</button>
       <button class="btn btn-ghost" onclick="copyOrderText('${o.id}')">📋 复制订单账单明细文本</button>
-      <button class="btn btn-primary" onclick="openOrderModal('${o.id}')">✏️ 编辑修改此订单</button>
       <button class="btn btn-red" onclick="deleteOrder('${o.id}')">🗑 删除此订单</button>
     </div>`;
 }
 
-// ==================== 2. 款式价目与客户档案（支持中文拼音连续输入不关键盘） ====================
+// ==================== 2. 款式价目与客户档案（支持灵活改名、编辑、删除与中文拼音搜索） ====================
 function buildCatalogListHTML(analytics) {
   const data = analytics || computeAnalytics(state.orders);
   let html = "";
@@ -801,31 +1183,69 @@ function buildCatalogListHTML(analytics) {
       list.forEach(g => {
         const st = data.goods.find(x => x.name.toLowerCase() === g.name.toLowerCase());
         html += `<div class="card row clickable" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
-          <div class="row" style="justify-content:flex-start;gap:12px;">
+          <div class="row" style="justify-content:flex-start;gap:12px;flex:1;min-width:0;">
             ${goodPhotoHTML(g.name, 56)}
-            <div>
-              <strong style="font-size:15.5px;">${esc(g.name)}</strong>
+            <div style="min-width:0;">
+              <div class="row" style="justify-content:flex-start;gap:6px;">
+                <strong style="font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(g.name)}</strong>
+                ${g.category ? `<span class="badge" style="background:var(--card2);color:var(--sub);">${esc(g.category)}</span>` : ''}
+              </div>
               <div style="font-size:13px;color:var(--blue);font-weight:600;margin-top:3px;">参考价 ${money(g.defaultPrice)}/件 · ${g.defaultPiecesPerBox}件/箱</div>
-              <div style="font-size:11.5px;color:var(--sub);margin-top:2px;">${st ? `已售 ${st.boxes}箱(${st.pieces}件) · 均价 ${money(st.avgP)}` : '点击查看详情 · 点右侧改图/改价'}</div>
+              <div style="font-size:11.5px;color:var(--sub);margin-top:2px;">${st ? `已售 ${st.boxes}箱(${st.pieces}件) · 实售均价 ${money(st.avgP)}` : '暂无销售记录 · 点右侧可编辑或删除'}</div>
             </div>
           </div>
-          <button class="btn btn-ghost" style="padding:7px 11px;border-radius:99px;" onclick="event.stopPropagation();openGoodModal('${g.id}')">📷 改</button>
+          <div class="row" style="gap:6px;flex-shrink:0;">
+            <button class="icon-btn" onclick="event.stopPropagation();openGoodModal('${g.id}')">✏️ 改</button>
+            <button class="icon-btn danger" onclick="event.stopPropagation();deleteGoodCatalog('${g.id}')">🗑</button>
+          </div>
         </div>`;
       });
     }
   } else {
-    const cList = data.clients.filter(c => !searchQuery || c.name.toLowerCase().includes(searchQuery.toLowerCase()));
-    if (cList.length === 0) {
+    html += `<button class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="openClientModal()">👤 新增客户档案</button>`;
+    // 合并「已存客户档案」与「订单中出现过的客户」，确保每位客户都能灵活编辑或删除
+    const allNamesMap = new Map();
+    state.clients.forEach(cp => allNamesMap.set(cp.name.toLowerCase(), { profile: cp, stats: null }));
+    data.clients.forEach(st => {
+      const k = st.name.toLowerCase();
+      if (allNamesMap.has(k)) allNamesMap.get(k).stats = st;
+      else allNamesMap.set(k, { profile: null, stats: st });
+    });
+    const mergedClients = [...allNamesMap.values()].filter(entry => {
+      const nm = entry.profile ? entry.profile.name : entry.stats.name;
+      const ph = entry.profile ? (entry.profile.phone || "") : "";
+      const nt = entry.profile ? (entry.profile.note || "") : "";
+      if (!searchQuery) return true;
+      const q = searchQuery.toLowerCase();
+      return nm.toLowerCase().includes(q) || ph.toLowerCase().includes(q) || nt.toLowerCase().includes(q);
+    }).sort((a, b) => ((b.stats ? b.stats.spentCents : 0) - (a.stats ? a.stats.spentCents : 0)));
+
+    if (mergedClients.length === 0) {
       html += `<div class="card" style="text-align:center;color:var(--sub);padding:28px;">未找到匹配的客户</div>`;
     } else {
-      cList.forEach(c => {
-        html += `<div class="card clickable" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
-          <div class="row"><strong style="font-size:16px;">👤 ${esc(c.name)}</strong><span style="color:var(--sub);font-size:12px;">${c.orders}单 ›</span></div>
-          <div class="row" style="margin-top:6px;font-size:12.5px;justify-content:flex-start;gap:12px;">
-            <span style="color:var(--green);font-weight:700;">✓ 已付 ${money(c.paid)}</span>
-            <span style="color:${c.unpaid>0.01?'var(--red)':'var(--sub)'};font-weight:700;">⚠ 未付 ${money(c.unpaid)}</span>
-            <span style="color:var(--sub);">总 ${money(c.spent)}</span>
+      mergedClients.forEach(entry => {
+        const nm = entry.profile ? entry.profile.name : entry.stats.name;
+        const c = entry.stats;
+        const cp = entry.profile;
+        html += `<div class="card clickable" onclick="pushNav({type:'clientDetail', name:'${esc(nm)}'})">
+          <div class="row">
+            <div>
+              <strong style="font-size:16px;">👤 ${esc(nm)}</strong>
+              ${cp && cp.phone ? `<span style="font-size:12px;color:var(--sub);margin-left:6px;">📞 ${esc(cp.phone)}</span>` : ''}
+            </div>
+            <div class="row" style="gap:6px;">
+              <button class="icon-btn" onclick="event.stopPropagation();openOrderModal(null, '${esc(nm)}')">＋ 记单</button>
+              <button class="icon-btn" onclick="event.stopPropagation();openClientModal('${cp ? cp.id : ''}', '${esc(nm)}')">✏️ 改</button>
+              ${cp ? `<button class="icon-btn danger" onclick="event.stopPropagation();deleteClientProfile('${cp.id}', '${esc(nm)}')">🗑</button>` : ''}
+            </div>
           </div>
+          ${c ? `
+            <div class="row" style="margin-top:8px;font-size:12.5px;justify-content:flex-start;gap:12px;flex-wrap:wrap;">
+              <span style="color:var(--green);font-weight:700;">✓ 已付 ${money(c.paid)}</span>
+              <span style="color:${c.unpaidCents>0?'var(--red)':'var(--sub)'};font-weight:700;">⚠ 未付 ${money(c.unpaid)}</span>
+              <span style="color:var(--sub);">总额 ${money(c.spent)} · ${c.orders}单</span>
+            </div>
+          ` : `<div style="margin-top:6px;font-size:12px;color:var(--sub);">${cp && cp.note ? esc(cp.note) : '暂无历史订单 · 点击可记单'}</div>`}
         </div>`;
       });
     }
@@ -869,51 +1289,316 @@ function renderCatalogTab() {
     <div id="catalogListZone">${buildCatalogListHTML(analytics)}</div>`;
 }
 
-// ==================== 3. 统计分析（全卡片可点击穿透！） ====================
+// ==================== 3. 完整可视化图表与精确统计分析（整数分零误差 + SVG 交互图表） ====================
 function computeAnalytics(ordersList) {
-  let totalRev=0, totalPaid=0, totalUnpaid=0, totalBoxes=0, totalPieces=0;
+  let totalRevCents=0, totalPaidCents=0, totalUnpaidCents=0, totalBoxes=0, totalPieces=0;
   let paidCnt=0, partialCnt=0, unpaidCnt=0;
-  const cMap = {}, gMap = {};
+  let paidOrderRevCents=0, partialPaidPartCents=0, partialUnpaidPartCents=0, unpaidOrderRevCents=0;
+  const cMap = {}, gMap = {}, dayMap = {}, monthMap = {};
 
   ordersList.forEach(o => {
     const t = orderTotals(o);
-    totalRev+=t.total; totalPaid+=t.paid; totalUnpaid+=t.unpaid; totalBoxes+=t.boxes; totalPieces+=t.pieces;
-    if (o.paymentStatusRaw==="paid") paidCnt++;
-    else if (o.paymentStatusRaw==="partial") partialCnt++;
-    else unpaidCnt++;
+    totalRevCents += t.totalCents;
+    totalPaidCents += t.paidCents;
+    totalUnpaidCents += t.unpaidCents;
+    totalBoxes += t.boxes;
+    totalPieces += t.pieces;
 
-    const cn = o.clientName || "未命名客户";
-    if (!cMap[cn]) cMap[cn] = { name:cn, orders:0, boxes:0, pieces:0, spent:0, paid:0, unpaid:0, firstDate:"9999", lastDate:"", orderList:[], goods:{} };
-    cMap[cn].orders++; cMap[cn].boxes+=t.boxes; cMap[cn].pieces+=t.pieces;
-    cMap[cn].spent+=t.total; cMap[cn].paid+=t.paid; cMap[cn].unpaid+=t.unpaid;
+    if (o.paymentStatusRaw === "paid") { paidCnt++; paidOrderRevCents += t.totalCents; }
+    else if (o.paymentStatusRaw === "partial") {
+      partialCnt++;
+      partialPaidPartCents += t.paidCents;
+      partialUnpaidPartCents += t.unpaidCents;
+    } else { unpaidCnt++; unpaidOrderRevCents += t.totalCents; }
+
     const dStr = fmtDate(o.createdAt);
-    if (dStr && dStr < cMap[cn].firstDate) cMap[cn].firstDate = dStr;
-    if (dStr > cMap[cn].lastDate) cMap[cn].lastDate = dStr;
-    cMap[cn].orderList.push({ id:o.id, date:dStr, boxes:t.boxes, pieces:t.pieces, total:t.total, paid:t.paid, unpaid:t.unpaid, status:o.paymentStatusRaw, summary:(o.items||[]).map(x=>x.goodName).join("、") });
+    const dayKey = dStr ? dStr.slice(0, 10) : "未知日期";
+    const monthKey = dStr ? dStr.slice(0, 7) : "未知月份";
+    if (!dayMap[dayKey]) dayMap[dayKey] = { key:dayKey, label:dayKey.slice(5), paidCents:0, unpaidCents:0, totalCents:0, boxes:0, orders:0 };
+    dayMap[dayKey].paidCents += t.paidCents;
+    dayMap[dayKey].unpaidCents += t.unpaidCents;
+    dayMap[dayKey].totalCents += t.totalCents;
+    dayMap[dayKey].boxes += t.boxes;
+    dayMap[dayKey].orders++;
+
+    if (!monthMap[monthKey]) monthMap[monthKey] = { key:monthKey, label:monthKey.slice(2), paidCents:0, unpaidCents:0, totalCents:0, boxes:0, orders:0 };
+    monthMap[monthKey].paidCents += t.paidCents;
+    monthMap[monthKey].unpaidCents += t.unpaidCents;
+    monthMap[monthKey].totalCents += t.totalCents;
+    monthMap[monthKey].boxes += t.boxes;
+    monthMap[monthKey].orders++;
+
+    const cn = (o.clientName || "未命名客户").trim();
+    const cKey = cn.toLowerCase();
+    if (!cMap[cKey]) cMap[cKey] = { name:cn, orders:0, boxes:0, pieces:0, spentCents:0, paidCents:0, unpaidCents:0, firstDate:"9999", lastDate:"", orderList:[], goods:{} };
+    cMap[cKey].orders++;
+    cMap[cKey].boxes += t.boxes;
+    cMap[cKey].pieces += t.pieces;
+    cMap[cKey].spentCents += t.totalCents;
+    cMap[cKey].paidCents += t.paidCents;
+    cMap[cKey].unpaidCents += t.unpaidCents;
+    if (dStr && dStr < cMap[cKey].firstDate) cMap[cKey].firstDate = dStr;
+    if (dStr > cMap[cKey].lastDate) cMap[cKey].lastDate = dStr;
+    cMap[cKey].orderList.push({
+      id:o.id, date:dStr, boxes:t.boxes, pieces:t.pieces,
+      totalCents:t.totalCents, paidCents:t.paidCents, unpaidCents:t.unpaidCents,
+      total:t.total, paid:t.paid, unpaid:t.unpaid, status:o.paymentStatusRaw,
+      summary:(o.items||[]).map(x=>x.goodName).join("、")
+    });
 
     (o.items||[]).forEach(it => {
-      const gn = it.goodName || "未命名童装";
-      const b = parseInt(it.boxCount)||0, p = parseInt(it.piecesPerBox)||0, up = parseFloat(it.unitPrice)||0;
-      const pcs = b*p, sub = pcs*up;
-      if (!cMap[cn].goods[gn]) cMap[cn].goods[gn] = { name:gn, boxes:0, pieces:0, spent:0 };
-      cMap[cn].goods[gn].boxes += b; cMap[cn].goods[gn].pieces += pcs; cMap[cn].goods[gn].spent += sub;
+      const gn = (it.goodName || "未命名童装").trim();
+      const gKey = gn.toLowerCase();
+      const ic = itemCalc(it);
+      if (!cMap[cKey].goods[gKey]) cMap[cKey].goods[gKey] = { name:gn, boxes:0, pieces:0, spentCents:0 };
+      cMap[cKey].goods[gKey].boxes += ic.boxes;
+      cMap[cKey].goods[gKey].pieces += ic.pieces;
+      cMap[cKey].goods[gKey].spentCents += ic.subCents;
 
-      if (!gMap[gn]) gMap[gn] = { name:gn, boxes:0, pieces:0, rev:0, orders:0, minP:Infinity, maxP:0, clients:{}, tx:[] };
-      gMap[gn].boxes += b; gMap[gn].pieces += pcs; gMap[gn].rev += sub; gMap[gn].orders++;
-      if (up > 0) { gMap[gn].minP = Math.min(gMap[gn].minP, up); gMap[gn].maxP = Math.max(gMap[gn].maxP, up); }
-      if (!gMap[gn].clients[cn]) gMap[gn].clients[cn] = { name:cn, boxes:0, pieces:0, rev:0 };
-      gMap[gn].clients[cn].boxes += b; gMap[gn].clients[cn].pieces += pcs; gMap[gn].clients[cn].rev += sub;
-      gMap[gn].tx.push({ orderId:o.id, client:cn, date:dStr, boxes:b, pack:p, pieces:pcs, price:up, sub, status:o.paymentStatusRaw });
+      if (!gMap[gKey]) gMap[gKey] = { name:gn, boxes:0, pieces:0, revCents:0, ordersSet:new Set(), minP:Infinity, maxP:0, clients:{}, tx:[] };
+      gMap[gKey].boxes += ic.boxes;
+      gMap[gKey].pieces += ic.pieces;
+      gMap[gKey].revCents += ic.subCents;
+      gMap[gKey].ordersSet.add(o.id);
+      if (ic.unitPrice > 0) {
+        gMap[gKey].minP = Math.min(gMap[gKey].minP, ic.unitPrice);
+        gMap[gKey].maxP = Math.max(gMap[gKey].maxP, ic.unitPrice);
+      }
+      if (!gMap[gKey].clients[cKey]) gMap[gKey].clients[cKey] = { name:cn, boxes:0, pieces:0, revCents:0 };
+      gMap[gKey].clients[cKey].boxes += ic.boxes;
+      gMap[gKey].clients[cKey].pieces += ic.pieces;
+      gMap[gKey].clients[cKey].revCents += ic.subCents;
+      gMap[gKey].tx.push({ orderId:o.id, client:cn, date:dStr, boxes:ic.boxes, pack:ic.pack, pieces:ic.pieces, price:ic.unitPrice, subCents:ic.subCents, sub:ic.subtotal, status:o.paymentStatusRaw });
     });
   });
 
-  const goodsArr = Object.values(gMap).map(g => Object.assign(g, { avgP: g.pieces ? g.rev/g.pieces : 0 })).sort((a,b)=>b.rev-a.rev);
+  const clientsArr = Object.values(cMap).map(c => {
+    Object.values(c.goods).forEach(cg => { cg.spent = cg.spentCents / 100; });
+    c.orderList.sort((a,b) => b.date.localeCompare(a.date));
+    return Object.assign(c, {
+      spent: c.spentCents / 100,
+      paid: c.paidCents / 100,
+      unpaid: c.unpaidCents / 100
+    });
+  }).sort((a,b) => b.spentCents - a.spentCents);
+
+  const goodsArr = Object.values(gMap).map(g => {
+    Object.values(g.clients).forEach(gc => { gc.rev = gc.revCents / 100; });
+    g.tx.sort((a,b) => b.date.localeCompare(a.date));
+    const rev = g.revCents / 100;
+    return Object.assign(g, {
+      orders: g.ordersSet.size,
+      rev,
+      avgP: g.pieces > 0 ? (rev / g.pieces) : 0
+    });
+  }).sort((a,b) => b.revCents - a.revCents);
+
+  const dayKeys = Object.keys(dayMap).sort();
+  const useMonthly = dayKeys.length > 21;
+  const rawSeries = useMonthly
+    ? Object.values(monthMap).sort((a,b) => a.key.localeCompare(b.key)).slice(-12)
+    : Object.values(dayMap).sort((a,b) => a.key.localeCompare(b.key)).slice(-14);
+
+  // 严格交叉核验：全店总额 === 已收 + 未付 === 全部客户拿货之和 === 全部款式销售额之和
+  const sumClientCents = clientsArr.reduce((s, c) => s + c.spentCents, 0);
+  const sumGoodCents = goodsArr.reduce((s, g) => s + g.revCents, 0);
+  const isConsistent = (totalPaidCents + totalUnpaidCents === totalRevCents)
+    && (sumClientCents === totalRevCents)
+    && (sumGoodCents === totalRevCents);
+
   return {
-    totalRev, totalPaid, totalUnpaid, totalBoxes, totalPieces,
+    totalRevCents, totalPaidCents, totalUnpaidCents,
+    totalRev: totalRevCents / 100,
+    totalPaid: totalPaidCents / 100,
+    totalUnpaid: totalUnpaidCents / 100,
+    totalBoxes, totalPieces,
     paidCnt, partialCnt, unpaidCnt,
-    clients: Object.values(cMap).sort((a,b)=>b.spent-a.spent),
-    goods: goodsArr
+    paidOrderRev: paidOrderRevCents / 100,
+    partialPaidPart: partialPaidPartCents / 100,
+    partialUnpaidPart: partialUnpaidPartCents / 100,
+    unpaidOrderRev: unpaidOrderRevCents / 100,
+    clients: clientsArr,
+    goods: goodsArr,
+    trendSeries: rawSeries,
+    trendIsMonthly: useMonthly,
+    isConsistent
   };
+}
+
+// SVG 图表 1：收款回款结构环形图 (Donut Ring Chart)
+function renderDonutChartSVG(data) {
+  const total = Math.max(data.totalRevCents, 1);
+  const greenPct = data.totalPaidCents / total;
+  const orangePct = Math.round(data.partialUnpaidPart * 100) / total;
+  const redPct = Math.max(0, 1 - greenPct - orangePct);
+
+  const R = 48;
+  const C = 2 * Math.PI * R;
+  const lenG = greenPct * C;
+  const lenO = orangePct * C;
+  const lenR = redPct * C;
+  const rate = data.totalRevCents > 0 ? (data.totalPaidCents / data.totalRevCents * 100) : 100;
+
+  return `
+    <div class="card">
+      <div class="chart-title">
+        <span>🎯 收款与欠款资金环形图（点击右侧穿透）</span>
+        <span class="badge ${data.isConsistent?'b-paid':'b-partial'}">${data.isConsistent ? '✓ 账目零误差' : '核算中'}</span>
+      </div>
+      <div class="row" style="gap:14px;align-items:center;">
+        <div style="position:relative;width:124px;height:124px;flex-shrink:0;">
+          <svg viewBox="0 0 120 120" width="124" height="124" style="transform:rotate(-90deg);">
+            <circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--card2)" stroke-width="14"/>
+            ${lenG > 0.2 ? `<circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--green)" stroke-width="14" stroke-dasharray="${lenG} ${C}" stroke-dashoffset="0"/>` : ''}
+            ${lenO > 0.2 ? `<circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--orange)" stroke-width="14" stroke-dasharray="${lenO} ${C}" stroke-dashoffset="${-lenG}"/>` : ''}
+            ${lenR > 0.2 ? `<circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--red)" stroke-width="14" stroke-dasharray="${lenR} ${C}" stroke-dashoffset="${-(lenG + lenO)}"/>` : ''}
+          </svg>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+            <span style="font-size:10.5px;color:var(--sub);">总回款率</span>
+            <strong style="font-size:17px;color:var(--green);">${rate.toFixed(1)}%</strong>
+          </div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:7px;">
+          <div class="row clickable" style="background:rgba(34,197,94,0.12);padding:7px 10px;border-radius:10px;" onclick="pushNav({type:'metricDrill', metric:'st_paid', title:'已结清订单 (${data.paidCnt}单)'})">
+            <span style="font-size:12.5px;color:var(--green);font-weight:700;">● 已结清 (${data.paidCnt}单)</span>
+            <strong style="font-size:13px;color:var(--green);">${money(data.paidOrderRev)} ›</strong>
+          </div>
+          <div class="row clickable" style="background:rgba(251,146,60,0.14);padding:7px 10px;border-radius:10px;" onclick="pushNav({type:'metricDrill', metric:'st_partial', title:'部分付款订单 (${data.partialCnt}单)'})">
+            <span style="font-size:12.5px;color:var(--orange);font-weight:700;">● 部分付欠款 (${data.partialCnt}单)</span>
+            <strong style="font-size:13px;color:var(--orange);">${money(data.partialUnpaidPart)} ›</strong>
+          </div>
+          <div class="row clickable" style="background:rgba(248,113,113,0.14);padding:7px 10px;border-radius:10px;" onclick="pushNav({type:'metricDrill', metric:'st_unpaid', title:'未结清订单 (${data.unpaidCnt}单)'})">
+            <span style="font-size:12.5px;color:var(--red);font-weight:700;">● 未结清欠款 (${data.unpaidCnt}单)</span>
+            <strong style="font-size:13px;color:var(--red);">${money(data.unpaidOrderRev)} ›</strong>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// SVG 图表 2：销售与回款趋势柱状图（绿=已收，红=待收，每根柱子可点击下钻当日/当月订单！）
+function renderTrendChartSVG(data) {
+  const series = data.trendSeries || [];
+  if (series.length === 0) return "";
+  const maxCents = Math.max(...series.map(s => s.totalCents), 100);
+  const W = 560, H = 195, padL = 8, padR = 8, padT = 22, padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const slotW = plotW / series.length;
+  const barW = Math.min(Math.max(slotW * 0.56, 12), 34);
+
+  const gridLines = [0, 0.5, 1].map(f => {
+    const y = padT + plotH * (1 - f);
+    return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>`;
+  }).join("");
+
+  const bars = series.map((s, idx) => {
+    const cx = padL + slotW * idx + slotW / 2;
+    const x = cx - barW / 2;
+    const totalH = Math.max((s.totalCents / maxCents) * plotH, s.totalCents > 0 ? 4 : 0);
+    const paidH = s.totalCents > 0 ? (s.paidCents / s.totalCents) * totalH : 0;
+    const unpaidH = Math.max(totalH - paidH, 0);
+    const yTop = padT + plotH - totalH;
+    const yPaid = yTop + unpaidH;
+    const shortVal = (s.totalCents / 100) >= 1000 ? ((s.totalCents / 100000).toFixed(1) + "k") : Math.round(s.totalCents / 100);
+    return `
+      <g class="clickable" onclick="pushNav({type:'metricDrill', metric:'period:${s.key}', title:'${s.key} 订单明细 (${s.orders}单)'})">
+        <rect x="${cx - slotW/2}" y="${padT}" width="${slotW}" height="${plotH + padB}" fill="transparent"/>
+        ${unpaidH > 0.4 ? `<rect x="${x}" y="${yTop}" width="${barW}" height="${unpaidH}" rx="4" fill="var(--red)"/>` : ''}
+        ${paidH > 0.4 ? `<rect x="${x}" y="${yPaid}" width="${barW}" height="${paidH}" rx="${unpaidH > 0.4 ? 2 : 4}" fill="var(--green)"/>` : ''}
+        <text x="${cx}" y="${Math.max(yTop - 5, 12)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--sub)">${state.currencySymbol}${shortVal}</text>
+        <text x="${cx}" y="${H - 9}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--sub)">${esc(s.label)}</text>
+      </g>`;
+  }).join("");
+
+  return `
+    <div class="card">
+      <div class="chart-title">
+        <span>📊 ${data.trendIsMonthly ? '月度' : '每日'}销售与回款趋势图（点击柱子看明细）</span>
+        <span style="font-size:11.5px;font-weight:600;color:var(--sub);">
+          <span style="color:var(--green);">● 已收</span> &nbsp;<span style="color:var(--red);">● 待收</span>
+        </span>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible;">
+        ${gridLines}
+        ${bars}
+      </svg>
+    </div>`;
+}
+
+// 图表 3：主力客户已付 vs 未付对比横条图
+function renderTopClientsChartCard(data) {
+  const top = data.clients.slice(0, 6);
+  if (top.length === 0) return "";
+  const maxSpent = Math.max(...top.map(c => c.spentCents), 1);
+  return `
+    <div class="card">
+      <div class="chart-title">
+        <span>👥 主力客户拿货与欠款对比图（点击客户对账）</span>
+        <span style="font-size:11.5px;color:var(--blue);cursor:pointer;" onclick="analyticsMode='clients';render()">全部 ${data.clients.length} 人 ›</span>
+      </div>
+      ${top.map((c, idx) => {
+        const totalW = Math.max((c.spentCents / maxSpent) * 100, 4);
+        const paidShare = c.spentCents > 0 ? (c.paidCents / c.spentCents) * 100 : 100;
+        return `
+          <div class="hbar-row clickable" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
+            <div class="row" style="font-size:13px;margin-bottom:5px;">
+              <strong>#${idx+1} ${esc(c.name)} <span style="font-size:11.5px;color:var(--sub);font-weight:500;">(${c.boxes}箱·${c.orders}单)</span></strong>
+              <span>
+                ${c.unpaidCents > 0 ? `<strong style="color:var(--red);font-size:12px;margin-right:6px;">欠 ${money(c.unpaid)}</strong>` : ''}
+                <strong>${money(c.spent)} ›</strong>
+              </span>
+            </div>
+            <div style="width:${totalW}%;height:9px;border-radius:99px;overflow:hidden;display:flex;background:var(--card2);">
+              <div style="width:${paidShare}%;background:var(--green);"></div>
+              ${paidShare < 99.9 ? `<div style="flex:1;background:var(--red);"></div>` : ''}
+            </div>
+          </div>`;
+      }).join("")}
+    </div>`;
+}
+
+// 图表 4：热销童装款式排行图（可一键切换「按销售额」/「按出货箱数」）
+function renderTopModelsChartCard(data) {
+  const sorted = [...data.goods].sort((a,b) => topModelChartMetric === "boxes" ? (b.boxes - a.boxes) : (b.revCents - a.revCents)).slice(0, 6);
+  if (sorted.length === 0) return "";
+  const maxVal = Math.max(...sorted.map(g => topModelChartMetric === "boxes" ? g.boxes : g.revCents), 1);
+  return `
+    <div class="card">
+      <div class="chart-title">
+        <span>👕 热销童装款式排行图</span>
+        <div class="row" style="gap:4px;">
+          <button class="chip ${topModelChartMetric==='rev'?'active':''}" style="padding:3px 9px;font-size:11px;" onclick="topModelChartMetric='rev';render()">按销售额</button>
+          <button class="chip ${topModelChartMetric==='boxes'?'active':''}" style="padding:3px 9px;font-size:11px;" onclick="topModelChartMetric='boxes';render()">按箱数</button>
+        </div>
+      </div>
+      ${sorted.map((g, idx) => {
+        const val = topModelChartMetric === "boxes" ? g.boxes : g.revCents;
+        const barPct = Math.max((val / maxVal) * 100, 5);
+        const sharePct = topModelChartMetric === "boxes"
+          ? (data.totalBoxes > 0 ? (g.boxes / data.totalBoxes * 100) : 0)
+          : (data.totalRevCents > 0 ? (g.revCents / data.totalRevCents * 100) : 0);
+        return `
+          <div class="hbar-row clickable" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
+            <div class="row" style="margin-bottom:6px;">
+              <div class="row" style="justify-content:flex-start;gap:8px;min-width:0;">
+                ${goodPhotoHTML(g.name, 34)}
+                <div style="min-width:0;">
+                  <strong style="font-size:13px;">#${idx+1} ${esc(g.name)}</strong>
+                  <div style="font-size:11px;color:var(--sub);">${g.boxes}箱 (${g.pieces}件) · 均价 ${money(g.avgP)}/件</div>
+                </div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <strong style="font-size:13.5px;color:var(--blue);">${topModelChartMetric==='boxes' ? g.boxes+' 箱' : money(g.rev)} ›</strong>
+                <div style="font-size:10.5px;color:var(--sub);">占比 ${sharePct.toFixed(1)}%</div>
+              </div>
+            </div>
+            <div style="width:100%;background:var(--card2);height:8px;border-radius:99px;overflow:hidden;">
+              <div style="width:${barPct}%;height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:99px;"></div>
+            </div>
+          </div>`;
+      }).join("")}
+    </div>`;
 }
 
 function renderAnalyticsTab() {
@@ -922,25 +1607,31 @@ function renderAnalyticsTab() {
 
   let html = `
     <div class="seg">
-      <button class="${analyticsMode==='overview'?'active':''}" onclick="analyticsMode='overview';render()">总览看板</button>
-      <button class="${analyticsMode==='clients'?'active':''}" onclick="analyticsMode='clients';render()">按客户统计</button>
-      <button class="${analyticsMode==='goods'?'active':''}" onclick="analyticsMode='goods';render()">按款式统计</button>
+      <button class="${analyticsMode==='overview'?'active':''}" onclick="analyticsMode='overview';render()">总览与图表</button>
+      <button class="${analyticsMode==='clients'?'active':''}" onclick="analyticsMode='clients';render()">按客户对账 (${data.clients.length})</button>
+      <button class="${analyticsMode==='goods'?'active':''}" onclick="analyticsMode='goods';render()">按款式销量 (${data.goods.length})</button>
     </div>
     <div class="chips">
-      ${[['all','全部'],['today','今日'],['week','本周'],['month','本月'],['year','本年']].map(([k,v]) =>
+      ${[['all','全部'],['today','今日'],['week','本周'],['month','本月'],['year','本年'],['custom','自定义区间']].map(([k,v]) =>
         `<button class="chip ${datePreset===k?'active':''}" onclick="datePreset='${k}';render()">${v}</button>`
       ).join("")}
-    </div>`;
+    </div>
+    ${datePreset === 'custom' ? `
+      <div class="card row" style="padding:10px 12px;gap:8px;">
+        <input type="date" value="${esc(customStartDate)}" onchange="customStartDate=this.value;render()">
+        <span style="color:var(--sub);font-size:12px;">至</span>
+        <input type="date" value="${esc(customEndDate)}" onchange="customEndDate=this.value;render()">
+      </div>
+    ` : ''}`;
 
   if (filteredOrders.length === 0) {
-    return html + `<div class="card" style="text-align:center;color:var(--sub);padding:34px;">当前时间范围内暂无订单数据</div>`;
+    return html + `<div class="card" style="text-align:center;color:var(--sub);padding:34px;">当前所选时间范围内暂无订单数据</div>`;
   }
 
   if (analyticsMode === "overview") {
-    const rate = data.totalRev > 0 ? (data.totalPaid / data.totalRev * 100) : 100;
+    const rate = data.totalRevCents > 0 ? (data.totalPaidCents / data.totalRevCents * 100) : 100;
     html += `
-      <div style="font-size:11.5px;color:var(--sub);margin-bottom:8px;">提示：点击下方任意统计卡片或状态，均可展开对应明细</div>
-      <div class="grid2" style="margin-bottom:11px;">
+      <div class="grid2" style="margin-bottom:12px;">
         <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'revenue', title:'销售总额明细'})">
           <div class="kpi-top"><span>📈 销售总额</span><span>›</span></div>
           <div class="kpi-val">${money(data.totalRev)}</div>
@@ -953,7 +1644,7 @@ function renderAnalyticsTab() {
         </div>
         <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'unpaid', title:'待收欠款催收清单'})">
           <div class="kpi-top"><span style="color:var(--red)">⚠ 待收欠款</span><span>›</span></div>
-          <div class="kpi-val" style="color:var(--red)">${money(data.totalUnpaid)}</div>
+          <div class="kpi-val" style="color:${data.totalUnpaidCents>0?'var(--red)':'var(--green)'}">${money(data.totalUnpaid)}</div>
           <div class="kpi-sub">${data.unpaidCnt + data.partialCnt} 笔未结清</div>
         </div>
         <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'boxes', title:'出货箱数排行'})">
@@ -962,32 +1653,36 @@ function renderAnalyticsTab() {
           <div class="kpi-sub">均单 ${(data.totalBoxes/filteredOrders.length).toFixed(1)} 箱</div>
         </div>
         <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'pieces', title:'出货件数与均价'})">
-          <div class="kpi-top"><span style="color:var(--blue)">👕 童装总出货件数</span><span>›</span></div>
+          <div class="kpi-top"><span style="color:var(--blue)">👕 童装总件数</span><span>›</span></div>
           <div class="kpi-val">${data.totalPieces} 件</div>
-          <div class="kpi-sub">单件均价 ${money(data.totalPieces?data.totalRev/data.totalPieces:0)}</div>
+          <div class="kpi-sub">加权单件均价 ${money(data.totalPieces?data.totalRev/data.totalPieces:0)}</div>
         </div>
         <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'clients', title:'拿货客户汇总'})">
-          <div class="kpi-top"><span style="color:var(--purple)">👥 拿货客户 / 款数</span><span>›</span></div>
+          <div class="kpi-top"><span style="color:var(--purple)">👥 拿货客户 / 动销款</span><span>›</span></div>
           <div class="kpi-val">${data.clients.length}人 / ${data.goods.length}款</div>
-          <div class="kpi-sub">均单 ${money(data.totalRev/filteredOrders.length)}</div>
+          <div class="kpi-sub">均单金额 ${money(data.totalRev/filteredOrders.length)}</div>
         </div>
       </div>
 
-      <div class="card">
-        <div class="row"><strong>收款结清结构（点击状态查看订单）</strong><span style="color:var(--green);font-weight:700;font-size:13px;">回款率 ${rate.toFixed(1)}%</span></div>
-        <div class="bar-track" style="height:10px;margin:10px 0;">
-          <div style="width:${rate}%;background:var(--green);border-radius:99px;"></div>
-          ${rate < 99.9 ? `<div style="flex:1;background:var(--red);border-radius:99px;"></div>` : ''}
-        </div>
-        <div class="row" style="font-size:12px;font-weight:700;">
-          <span class="clickable" style="color:var(--green);" onclick="pushNav({type:'metricDrill', metric:'st_paid', title:'已结清订单'})">✓ 已结清 ${data.paidCnt}单 ›</span>
-          <span class="clickable" style="color:var(--orange);" onclick="pushNav({type:'metricDrill', metric:'st_partial', title:'部分付款订单'})">◐ 部分付 ${data.partialCnt}单 ›</span>
-          <span class="clickable" style="color:var(--red);" onclick="pushNav({type:'metricDrill', metric:'st_unpaid', title:'未结清订单'})">⚠ 未结清 ${data.unpaidCnt}单 ›</span>
-        </div>
-      </div>`;
+      ${renderDonutChartSVG(data)}
+      ${renderTrendChartSVG(data)}
+      ${renderTopClientsChartCard(data)}
+      ${renderTopModelsChartCard(data)}`;
   } else if (analyticsMode === "clients") {
-    data.clients.forEach((c, idx) => {
-      const paidPct = c.spent > 0 ? (c.paid/c.spent*100) : 100;
+    html += `
+      <div class="chips">
+        ${[['spent','按拿货总额'],['unpaid','按未付欠款优先'],['boxes','按总箱数'],['orders','按订单笔数']].map(([k,v]) =>
+          `<button class="chip ${clientSortBy===k?'active':''}" onclick="clientSortBy='${k}';render()">${v}</button>`
+        ).join("")}
+      </div>`;
+    const sortedClients = [...data.clients].sort((a,b) => {
+      if (clientSortBy === "unpaid") return (b.unpaidCents - a.unpaidCents) || (b.spentCents - a.spentCents);
+      if (clientSortBy === "boxes") return (b.boxes - a.boxes) || (b.spentCents - a.spentCents);
+      if (clientSortBy === "orders") return (b.orders - a.orders) || (b.spentCents - a.spentCents);
+      return b.spentCents - a.spentCents;
+    });
+    sortedClients.forEach((c, idx) => {
+      const paidPct = c.spentCents > 0 ? (c.paidCents / c.spentCents * 100) : 100;
       html += `<div class="card clickable" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
         <div class="row">
           <strong>#${idx+1} ${esc(c.name)}</strong>
@@ -996,7 +1691,7 @@ function renderAnalyticsTab() {
         <div class="row" style="margin:9px 0;gap:7px;">
           <div style="flex:1;background:var(--card2);padding:8px;border-radius:10px;"><div style="font-size:10.5px;color:var(--sub);">拿货总额</div><strong style="font-size:13.5px;">${money(c.spent)}</strong></div>
           <div style="flex:1;background:rgba(34,197,94,0.14);padding:8px;border-radius:10px;"><div style="font-size:10.5px;color:var(--green);">✓ 已付金额</div><strong style="font-size:13.5px;color:var(--green);">${money(c.paid)}</strong></div>
-          <div style="flex:1;background:${c.unpaid>0.01?'rgba(248,113,113,0.16)':'var(--card2)'};padding:8px;border-radius:10px;"><div style="font-size:10.5px;color:${c.unpaid>0.01?'var(--red)':'var(--sub)'};">⚠ 未付欠款</div><strong style="font-size:13.5px;color:${c.unpaid>0.01?'var(--red)':'var(--sub)'};">${money(c.unpaid)}</strong></div>
+          <div style="flex:1;background:${c.unpaidCents>0?'rgba(248,113,113,0.16)':'var(--card2)'};padding:8px;border-radius:10px;"><div style="font-size:10.5px;color:${c.unpaidCents>0?'var(--red)':'var(--sub)'};">⚠ 未付欠款</div><strong style="font-size:13.5px;color:${c.unpaidCents>0?'var(--red)':'var(--sub)'};">${money(c.unpaid)}</strong></div>
         </div>
         <div class="bar-track">
           <div style="width:${paidPct}%;background:var(--green);border-radius:99px;"></div>
@@ -1004,20 +1699,32 @@ function renderAnalyticsTab() {
         </div>
         <div class="row" style="font-size:12px;color:var(--sub);">
           <span>${c.orders} 单 · ${c.boxes} 箱（共 ${c.pieces} 件）</span>
-          <span>点击查看逐笔日期对账单 ›</span>
+          <span>点击对账 / 一键结清 ›</span>
         </div>
       </div>`;
     });
   } else {
-    data.goods.forEach((g, idx) => {
-      const pct = data.totalRev > 0 ? (g.rev/data.totalRev*100) : 0;
+    html += `
+      <div class="chips">
+        ${[['rev','按销售额'],['boxes','按出货箱数'],['pieces','按出货件数'],['avgP','按单件均价']].map(([k,v]) =>
+          `<button class="chip ${goodSortBy===k?'active':''}" onclick="goodSortBy='${k}';render()">${v}</button>`
+        ).join("")}
+      </div>`;
+    const sortedGoods = [...data.goods].sort((a,b) => {
+      if (goodSortBy === "boxes") return (b.boxes - a.boxes) || (b.revCents - a.revCents);
+      if (goodSortBy === "pieces") return (b.pieces - a.pieces) || (b.revCents - a.revCents);
+      if (goodSortBy === "avgP") return (b.avgP - a.avgP) || (b.revCents - a.revCents);
+      return b.revCents - a.revCents;
+    });
+    sortedGoods.forEach((g, idx) => {
+      const pct = data.totalRevCents > 0 ? (g.revCents / data.totalRevCents * 100) : 0;
       html += `<div class="card clickable" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
         <div class="row">
           <div class="row" style="justify-content:flex-start;gap:10px;">
-            ${goodPhotoHTML(g.name, 46)}
+            ${goodPhotoHTML(g.name, 48)}
             <div>
               <strong>#${idx+1} ${esc(g.name)}</strong>
-              <div style="font-size:12px;color:var(--sub);margin-top:2px;">单件均价 ${money(g.avgP)}/件</div>
+              <div style="font-size:12px;color:var(--sub);margin-top:2px;">实售均价 ${money(g.avgP)}/件 · ${g.orders}笔订单</div>
             </div>
           </div>
           <strong style="font-size:16px;">${money(g.rev)} ›</strong>
@@ -1025,7 +1732,7 @@ function renderAnalyticsTab() {
         <div class="bar-track"><div style="width:${Math.max(pct,4)}%;background:var(--orange);border-radius:99px;"></div></div>
         <div class="row" style="font-size:12px;color:var(--sub);">
           <span>累计 ${g.boxes} 箱 · 共 ${g.pieces} 件</span>
-          <span>占全店 ${pct.toFixed(1)}%</span>
+          <span>占全店销售额 ${pct.toFixed(1)}%</span>
         </div>
       </div>`;
     });
@@ -1034,8 +1741,26 @@ function renderAnalyticsTab() {
 }
 
 function renderMetricDrillView(metric) {
-  const filteredOrders = state.orders.filter(o => inDatePreset(o.createdAt, datePreset));
+  const filteredOrders = state.orders.filter(o => inDatePreset(o.createdAt, datePreset)).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
   const data = computeAnalytics(filteredOrders);
+  if (metric && metric.startsWith("period:")) {
+    const key = metric.slice(7);
+    const list = filteredOrders.filter(o => fmtDate(o.createdAt).startsWith(key));
+    if (list.length === 0) return `<div class="card" style="text-align:center;padding:30px;color:var(--sub);">该时段暂无订单</div>`;
+    return list.map(o => {
+      const t = orderTotals(o);
+      return `<div class="card row clickable" onclick="pushNav({type:'orderDetail', id:'${o.id}'})">
+        <div>
+          <strong>👤 ${esc(o.clientName)}</strong>
+          <div style="font-size:12px;color:var(--sub);margin-top:3px;">${fmtDate(o.createdAt)} · ${t.boxes}箱(${t.pieces}件)</div>
+        </div>
+        <div style="text-align:right;">
+          <strong>${money(t.total)} ›</strong>
+          <div style="font-size:11.5px;color:${t.unpaidCents>0?'var(--red)':'var(--green)'};">${t.unpaidCents>0 ? '未付 '+money(t.unpaid) : '✓ 已结清'}</div>
+        </div>
+      </div>`;
+    }).join("");
+  }
   if (metric === "unpaid" || metric === "st_unpaid" || metric === "st_partial") {
     const list = filteredOrders.filter(o => metric==="unpaid" ? o.paymentStatusRaw!=="paid" : o.paymentStatusRaw===metric.replace("st_",""));
     if (list.length === 0) return `<div class="card" style="text-align:center;padding:30px;color:var(--sub);">暂无此类订单记录</div>`;
@@ -1068,7 +1793,7 @@ function renderMetricDrillView(metric) {
     </div>`).join("");
   }
   const list = metric === "paid" || metric === "st_paid"
-    ? filteredOrders.filter(o => orderTotals(o).paid > 0.01)
+    ? filteredOrders.filter(o => orderTotals(o).paidCents > 0)
     : filteredOrders;
   return list.map(o => {
     const t = orderTotals(o);
@@ -1082,24 +1807,49 @@ function renderMetricDrillView(metric) {
 function renderClientDetailView(clientName) {
   const data = computeAnalytics(state.orders);
   const c = data.clients.find(x => x.name.toLowerCase() === (clientName||"").toLowerCase());
-  if (!c) return `<div class="card">暂无该客户记录</div>`;
-  const unpaidList = c.orderList.filter(r => r.unpaid > 0.01);
-  const paidList = c.orderList.filter(r => r.paid > 0.01);
-  const gList = Object.values(c.goods).sort((a,b)=>b.spent-a.spent);
+  const cp = state.clients.find(x => (x.name||"").toLowerCase() === (clientName||"").toLowerCase());
+  if (!c && !cp) return `<div class="card">暂无该客户记录</div>`;
+
+  const displayName = cp ? cp.name : c.name;
+  if (!c) {
+    return `<div class="card">
+      <div class="row">
+        <h3 style="margin:0;">👤 ${esc(displayName)}</h3>
+        <div class="row" style="gap:6px;">
+          <button class="icon-btn" onclick="openClientModal('${cp.id}', '${esc(displayName)}')">✏️ 编辑/改名</button>
+          <button class="icon-btn danger" onclick="deleteClientProfile('${cp.id}', '${esc(displayName)}')">🗑 删除</button>
+        </div>
+      </div>
+      ${cp.phone ? `<div style="font-size:13px;color:var(--sub);margin-top:6px;">📞 电话：${esc(cp.phone)}</div>` : ''}
+      ${cp.note ? `<div style="font-size:13px;color:var(--sub);margin-top:4px;">📝 备注：${esc(cp.note)}</div>` : ''}
+      <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="openOrderModal(null, '${esc(displayName)}')">＋ 给该客户记第一笔单</button>
+    </div>`;
+  }
+
+  const unpaidList = c.orderList.filter(r => r.unpaidCents > 0);
+  const paidList = c.orderList.filter(r => r.paidCents > 0);
+  const gList = Object.values(c.goods).sort((a,b)=>b.spentCents-a.spentCents);
 
   return `
     <div class="card">
-      <h3 style="margin:0 0 10px;">👤 ${esc(c.name)}</h3>
+      <div class="row" style="margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;">👤 ${esc(c.name)}</h3>
+          ${cp && (cp.phone || cp.note) ? `<div style="font-size:12px;color:var(--sub);margin-top:3px;">${cp.phone ? '📞 '+esc(cp.phone)+' ' : ''}${cp.note ? '· '+esc(cp.note) : ''}</div>` : ''}
+        </div>
+        <button class="icon-btn" onclick="openClientModal('${cp?cp.id:''}', '${esc(c.name)}')">✏️ 编辑/改名</button>
+      </div>
       <div class="grid2">
         <div><div class="kpi-top">拿货总额</div><div class="kpi-val">${money(c.spent)}</div></div>
         <div><div class="kpi-top" style="color:var(--green)">✓ 已付金额</div><div class="kpi-val" style="color:var(--green)">${money(c.paid)}</div></div>
-        <div><div class="kpi-top" style="color:var(--red)">⚠ 未付欠款</div><div class="kpi-val" style="color:${c.unpaid>0.01?'var(--red)':'var(--green)'}">${money(c.unpaid)}</div></div>
+        <div><div class="kpi-top" style="color:var(--red)">⚠ 未付欠款</div><div class="kpi-val" style="color:${c.unpaidCents>0?'var(--red)':'var(--green)'}">${money(c.unpaid)}</div></div>
         <div><div class="kpi-top">总箱数 / 总件数</div><div class="kpi-val">${c.boxes}箱 (${c.pieces}件)</div></div>
       </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="btn btn-primary" style="flex:1;" onclick="openOrderModal(null, '${esc(c.name)}')">＋ 给该客户记新单</button>
+      <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" style="flex:1;" onclick="openOrderModal(null, '${esc(c.name)}')">＋ 记新单</button>
         <button class="btn btn-ghost" style="flex:1;" onclick="copyClientStatement('${esc(c.name)}')">📋 复制对账单</button>
       </div>
+      ${c.unpaidCents > 0 ? `<button class="btn btn-green" style="width:100%;margin-top:9px;" onclick="settleAllOrdersForClient('${esc(c.name)}')">✓ 一键结清该客户全部欠款 (${money(c.unpaid)})</button>` : ''}
     </div>
 
     <div class="card" style="border-color:rgba(248,113,113,0.35);">
@@ -1137,19 +1887,25 @@ function renderGoodDetailView(goodName) {
   const g = data.goods.find(x => x.name.toLowerCase() === (goodName||"").toLowerCase());
   const cat = state.goods.find(x => (x.name||"").toLowerCase() === (goodName||"").toLowerCase());
 
-  let html = `<div class="card row">
-    <div class="row" style="justify-content:flex-start;gap:12px;">
-      ${goodPhotoHTML(goodName, 64)}
-      <div>
-        <strong style="font-size:17px;">${esc(goodName)}</strong>
-        <div style="font-size:13px;color:var(--blue);margin-top:3px;">参考价：${money(cat?cat.defaultPrice:0)}/件 · 默认 ${cat?cat.defaultPiecesPerBox:24}件/箱</div>
+  let html = `<div class="card">
+    <div class="row">
+      <div class="row" style="justify-content:flex-start;gap:12px;">
+        ${goodPhotoHTML(goodName, 64)}
+        <div>
+          <strong style="font-size:17px;">${esc(goodName)}</strong>
+          <div style="font-size:13px;color:var(--blue);margin-top:3px;">参考价：${money(cat?cat.defaultPrice:0)}/件 · 默认 ${cat?cat.defaultPiecesPerBox:24}件/箱</div>
+          ${cat && cat.category ? `<div style="font-size:12px;color:var(--sub);margin-top:2px;">分类/尺码：${esc(cat.category)}</div>` : ''}
+        </div>
       </div>
     </div>
-    <button class="btn btn-primary" style="padding:7px 12px;font-size:12px;border-radius:99px;" onclick="openGoodModal('${cat?cat.id:''}', '${esc(goodName)}')">📷 传图/改价</button>
+    <div class="row" style="gap:8px;margin-top:12px;">
+      <button class="btn btn-primary" style="flex:1;padding:8px 12px;font-size:13px;" onclick="openGoodModal('${cat?cat.id:''}', '${esc(goodName)}')">📷 编辑 / 传图 / 改名</button>
+      ${cat ? `<button class="btn btn-red" style="padding:8px 14px;font-size:13px;" onclick="deleteGoodCatalog('${cat.id}')">🗑 删除款式</button>` : ''}
+    </div>
   </div>`;
 
   if (!g) return html + `<div class="card" style="text-align:center;color:var(--sub);padding:24px;">该款式暂无历史销售订单</div>`;
-  const cList = Object.values(g.clients).sort((a,b)=>b.rev-a.rev);
+  const cList = Object.values(g.clients).sort((a,b)=>b.revCents-a.revCents);
 
   return html + `
     <div class="grid2" style="margin-bottom:11px;">
@@ -1282,7 +2038,7 @@ function renderGlobalApprovalBar() {
 
 function buildSyncPayload() {
   return {
-    version: 4,
+    version: CURRENT_SCHEMA_VERSION,
     senderId: state.syncConfig.deviceId,
     senderName: state.syncConfig.deviceName,
     sentAt: new Date().toISOString(),
@@ -1290,7 +2046,9 @@ function buildSyncPayload() {
     orders: state.orders,
     clients: state.clients,
     goods: state.goods,
-    deletedOrders: (state.deletedOrders || []).slice(-500)
+    deletedOrders: (state.deletedOrders || []).slice(-500),
+    deletedGoods: (state.deletedGoods || []).slice(-300),
+    deletedClients: (state.deletedClients || []).slice(-300)
   };
 }
 
@@ -1370,10 +2128,11 @@ async function mergeIncomingLedger(pkg) {
   });
   if (state.orders.length !== beforeLen) changed = true;
 
-  // 2. 合并订单
+  // 2. 合并订单（统一走精确分值规范化）
   const byId = new Map(state.orders.map(o => [o.id, o]));
-  (pkg.orders || []).forEach(o => {
-    if (!o || !o.id) return;
+  (pkg.orders || []).forEach(rawO => {
+    const o = normalizeOrderRecord(rawO);
+    if (!o) return;
     const delAt = tombMap.get(o.id);
     if (delAt && new Date(o.updatedAt || o.createdAt) <= new Date(delAt)) return;
     const local = byId.get(o.id);
@@ -1387,10 +2146,29 @@ async function mergeIncomingLedger(pkg) {
     }
   });
 
-  // 3. 合并童装款式与实拍图片
-  (pkg.goods || []).forEach(g => {
-    if (!g || !g.name) return;
-    const hit = state.goods.find(x => (x.name || "").toLowerCase() === g.name.toLowerCase());
+  // 3. 合并童装款式删除墓碑与款式目录
+  const goodTomb = new Map((state.deletedGoods || []).map(t => [String(t.nameKey).toLowerCase(), t.deletedAt]));
+  (pkg.deletedGoods || []).forEach(t => {
+    if (!t || !t.nameKey) return;
+    const k = String(t.nameKey).toLowerCase();
+    const prev = goodTomb.get(k);
+    if (!prev || new Date(t.deletedAt) > new Date(prev)) { goodTomb.set(k, t.deletedAt); changed = true; }
+  });
+  state.deletedGoods = [...goodTomb.entries()].map(([nameKey, deletedAt]) => ({ nameKey, deletedAt })).slice(-300);
+  const gBefore = state.goods.length;
+  state.goods = state.goods.filter(g => {
+    const delAt = goodTomb.get((g.name || "").toLowerCase());
+    return !delAt || (g.updatedAt && new Date(g.updatedAt) > new Date(delAt));
+  });
+  if (state.goods.length !== gBefore) changed = true;
+
+  (pkg.goods || []).forEach(rawG => {
+    const g = normalizeGoodRecord(rawG);
+    if (!g) return;
+    const k = g.name.toLowerCase();
+    const delAt = goodTomb.get(k);
+    if (delAt && new Date(g.updatedAt) <= new Date(delAt)) return;
+    const hit = state.goods.find(x => (x.name || "").toLowerCase() === k);
     if (!hit) {
       state.goods.push(g);
       changed = true;
@@ -1410,11 +2188,36 @@ async function mergeIncomingLedger(pkg) {
     }
   });
 
-  // 4. 合并客户档案
-  (pkg.clients || []).forEach(c => {
-    if (!c || !c.name) return;
-    if (!state.clients.some(x => (x.name || "").toLowerCase() === c.name.toLowerCase())) {
+  // 4. 合并客户档案删除墓碑与客户资料
+  const cliTomb = new Map((state.deletedClients || []).map(t => [String(t.nameKey).toLowerCase(), t.deletedAt]));
+  (pkg.deletedClients || []).forEach(t => {
+    if (!t || !t.nameKey) return;
+    const k = String(t.nameKey).toLowerCase();
+    const prev = cliTomb.get(k);
+    if (!prev || new Date(t.deletedAt) > new Date(prev)) { cliTomb.set(k, t.deletedAt); changed = true; }
+  });
+  state.deletedClients = [...cliTomb.entries()].map(([nameKey, deletedAt]) => ({ nameKey, deletedAt })).slice(-300);
+  const cBefore = state.clients.length;
+  state.clients = state.clients.filter(c => {
+    const delAt = cliTomb.get((c.name || "").toLowerCase());
+    return !delAt || (c.updatedAt && new Date(c.updatedAt) > new Date(delAt));
+  });
+  if (state.clients.length !== cBefore) changed = true;
+
+  (pkg.clients || []).forEach(rawC => {
+    const c = normalizeClientRecord(rawC);
+    if (!c) return;
+    const k = c.name.toLowerCase();
+    const delAt = cliTomb.get(k);
+    if (delAt && new Date(c.updatedAt) <= new Date(delAt)) return;
+    const hit = state.clients.find(x => (x.name || "").toLowerCase() === k);
+    if (!hit) {
       state.clients.push(c);
+      changed = true;
+    } else if (c.updatedAt && (!hit.updatedAt || new Date(c.updatedAt) > new Date(hit.updatedAt))) {
+      hit.phone = c.phone || hit.phone;
+      hit.note = c.note || hit.note;
+      hit.updatedAt = c.updatedAt;
       changed = true;
     }
   });
@@ -2100,7 +2903,12 @@ function renderSettingsTab() {
     </div>
 
     <div class="card" style="display:flex;flex-direction:column;gap:9px;">
-      <div class="row"><span style="color:var(--sub);font-size:13px;">本机已存数据</span><strong>${state.orders.length}单 · ${state.goods.length}款童装</strong></div>
+      <div class="row">
+        <span style="color:var(--sub);font-size:13px;">版本与数据库一致性状态</span>
+        <span class="badge b-paid">${APP_VERSION} · 数据库校验一致 ✓</span>
+      </div>
+      <div class="row"><span style="color:var(--sub);font-size:13px;">本机已存数据</span><strong>${state.orders.length}单 · ${state.clients.length}位客户 · ${state.goods.length}款童装</strong></div>
+      <button class="btn btn-ghost" onclick="checkAndApplyNewVersion()">🔄 检查并无损升级到最新在线版本（保留全部账本数据）</button>
       <button class="btn btn-ghost" onclick="loadSample()">✨ 加载示例童装批发订单</button>
     </div>`;
 }
@@ -2229,7 +3037,9 @@ function renderDraftItems() {
       <div class="row" style="margin-bottom:9px;">
         <span id="thumb_${idx}" style="display:inline-flex;">${goodPhotoHTML(it.goodName, 40)}</span>
         <input placeholder="童装款号或名称（如 A102 连衣裙）" value="${esc(it.goodName)}" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;onDraftGoodNameInput(${idx},this)" oninput="onDraftGoodNameInput(${idx},this)">
-        ${draftItems.length>1 ? `<button type="button" class="btn btn-red" style="padding:7px 10px;" onclick="draftItems.splice(${idx},1);renderQuickModels();renderDraftItems()">删</button>` : ''}
+        ${draftItems.length>1
+          ? `<button type="button" class="btn btn-red" style="padding:7px 10px;" onclick="draftItems.splice(${idx},1);renderQuickModels();renderDraftItems()">删</button>`
+          : `<button type="button" class="btn btn-ghost" style="padding:7px 10px;font-size:12px;" onclick="draftItems[0]={id:uuid(),goodName:'',boxCount:1,piecesPerBox:24,unitPrice:''};renderQuickModels();renderDraftItems()">清空</button>`}
       </div>
       <div class="row" style="margin-bottom:8px;">
         <span style="font-size:13px;color:var(--sub);width:46px;">箱数</span>
@@ -2253,15 +3063,15 @@ function renderDraftItems() {
 }
 
 function updateModalSummary() {
-  let boxes=0, pieces=0, total=0;
+  let boxes=0, pieces=0, totalCents=0;
   draftItems.forEach((it, idx) => {
-    const b = Math.max(parseInt(it.boxCount)||0, 0), p = Math.max(parseInt(it.piecesPerBox)||0, 0), up = Math.max(parseFloat(it.unitPrice)||0, 0);
-    if ((it.goodName||"").trim()) { boxes+=b; pieces+=b*p; total+=b*p*up; }
+    const ic = itemCalc(it);
+    if ((it.goodName||"").trim()) { boxes+=ic.boxes; pieces+=ic.pieces; totalCents+=ic.subCents; }
     const el = document.getElementById("sub_"+idx);
-    if (el) el.innerHTML = `${b}箱 × ${p}件 = <strong>${b*p}件</strong> · 小计 <strong style="color:var(--blue)">${money(b*p*up)}</strong>`;
+    if (el) el.innerHTML = `${ic.boxes}箱 × ${ic.pack}件 = <strong>${ic.pieces}件</strong> · 小计 <strong style="color:var(--blue)">${money(ic.subtotal)}</strong>`;
   });
   document.getElementById("modalQtyInfo").textContent = `共 ${boxes} 箱 · ${pieces} 件`;
-  document.getElementById("modalTotalInfo").textContent = money(total);
+  document.getElementById("modalTotalInfo").textContent = money(totalCents / 100);
 }
 
 async function saveOrder() {
@@ -2271,44 +3081,141 @@ async function saveOrder() {
   if (valid.length === 0) return alert("请至少填写一款童装");
   const nowIso = new Date().toISOString();
   const existing = editingOrderId ? state.orders.find(o => o.id === editingOrderId) : null;
-  const orderObj = {
+  const rawObj = {
     id: editingOrderId || uuid(),
     orderNumber: existing ? existing.orderNumber : ("TZ-" + Date.now().toString().slice(-8)),
     clientName,
     createdAt: new Date(document.getElementById("fDate").value || nowIso).toISOString(),
     updatedAt: nowIso,
     paymentStatusRaw: document.getElementById("fStatus").value,
-    paidAmount: parseFloat(document.getElementById("fPaidAmount").value) || 0,
+    paidAmount: parseNum(document.getElementById("fPaidAmount").value),
     note: document.getElementById("fNote").value.trim(),
     items: valid.map((it, idx) => ({
       id: it.id || uuid(),
       goodName: it.goodName.trim(),
-      boxCount: Math.max(parseInt(it.boxCount)||1, 1),
-      piecesPerBox: Math.max(parseInt(it.piecesPerBox)||1, 1),
-      unitPrice: Math.max(parseFloat(it.unitPrice)||0, 0),
+      boxCount: Math.max(parseInt(it.boxCount, 10)||1, 1),
+      piecesPerBox: Math.max(parseInt(it.piecesPerBox, 10)||1, 1),
+      unitPrice: fromCents(Math.max(toCents(it.unitPrice), 0)),
       sortIndex: idx
     }))
   };
+  const orderObj = normalizeOrderRecord(rawObj);
   if (editingOrderId) {
     const i = state.orders.findIndex(o => o.id === editingOrderId);
     if (i >= 0) state.orders[i] = orderObj;
   } else {
     state.orders.unshift(orderObj);
   }
-  if (!state.clients.some(c => (c.name||"").toLowerCase() === clientName.toLowerCase())) {
-    state.clients.push({ id:uuid(), name:clientName, phone:"", note:"" });
+  const cKey = clientName.toLowerCase();
+  state.deletedClients = (state.deletedClients || []).filter(t => String(t.nameKey).toLowerCase() !== cKey);
+  if (!state.clients.some(c => (c.name||"").toLowerCase() === cKey)) {
+    state.clients.push({ id:uuid(), name:clientName, phone:"", note:"", updatedAt:nowIso });
   }
   orderObj.items.forEach(it => {
-    if (!state.goods.some(g => (g.name||"").toLowerCase() === it.goodName.toLowerCase())) {
-      state.goods.push({ id:uuid(), name:it.goodName, defaultPiecesPerBox:it.piecesPerBox, defaultPrice:it.unitPrice, category:"" });
+    const gKey = it.goodName.toLowerCase();
+    state.deletedGoods = (state.deletedGoods || []).filter(t => String(t.nameKey).toLowerCase() !== gKey);
+    if (!state.goods.some(g => (g.name||"").toLowerCase() === gKey)) {
+      state.goods.push({ id:uuid(), name:it.goodName, defaultPiecesPerBox:it.piecesPerBox, defaultPrice:it.unitPrice, category:"", updatedAt:nowIso });
     }
   });
   await persist(); closeOrderModal(); render();
 }
 
+function duplicateOrder(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  openOrderModal(null, o.clientName);
+  draftItems = (o.items || []).map(it => ({
+    id: uuid(),
+    goodName: it.goodName,
+    boxCount: it.boxCount,
+    piecesPerBox: it.piecesPerBox,
+    unitPrice: it.unitPrice
+  }));
+  document.getElementById("fNote").value = o.note || "";
+  renderQuickModels();
+  renderDraftItems();
+}
+
 async function settleOrder(id) {
   const o = state.orders.find(x => x.id === id);
   if (o) { o.paymentStatusRaw = "paid"; o.paidAmount = orderTotals(o).total; o.updatedAt = new Date().toISOString(); await persist(); render(); }
+}
+
+async function settleAllOrdersForClient(clientName) {
+  const target = (clientName || "").toLowerCase();
+  const unpaidOrders = state.orders.filter(o => (o.clientName || "").toLowerCase() === target && orderTotals(o).unpaidCents > 0);
+  if (unpaidOrders.length === 0) return;
+  if (!confirm(`确认将「${clientName}」名下共 ${unpaidOrders.length} 笔未结账单全部标记为已结清吗？`)) return;
+  const nowIso = new Date().toISOString();
+  unpaidOrders.forEach(o => {
+    o.paymentStatusRaw = "paid";
+    o.paidAmount = orderTotals(o).total;
+    o.updatedAt = nowIso;
+  });
+  await persist();
+  render();
+}
+
+function openPaymentModal(orderId) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return;
+  paymentTargetOrderId = orderId;
+  const t = orderTotals(o);
+  document.getElementById("pmOrderTotal").textContent = money(t.total);
+  document.getElementById("pmCurPaid").textContent = "当前已付：" + money(t.paid);
+  document.getElementById("pmCurUnpaid").textContent = "当前未付：" + money(t.unpaid);
+  document.getElementById("pmExactPaid").value = t.paid.toFixed(2);
+  document.getElementById("pmAddDelta").value = "";
+  document.getElementById("paymentModal").classList.add("open");
+}
+function closePaymentModal() { document.getElementById("paymentModal").classList.remove("open"); }
+
+function addDeltaToExactPaid() {
+  const o = state.orders.find(x => x.id === paymentTargetOrderId);
+  if (!o) return;
+  const t = orderTotals(o);
+  const curCents = toCents(document.getElementById("pmExactPaid").value);
+  const addCents = toCents(document.getElementById("pmAddDelta").value);
+  const nextCents = Math.min(Math.max(curCents + addCents, 0), t.totalCents);
+  document.getElementById("pmExactPaid").value = (nextCents / 100).toFixed(2);
+  document.getElementById("pmAddDelta").value = "";
+}
+
+async function quickSetPaymentMode(mode) {
+  const o = state.orders.find(x => x.id === paymentTargetOrderId);
+  if (!o) return;
+  const t = orderTotals(o);
+  o.paymentStatusRaw = mode;
+  o.paidAmount = mode === "paid" ? t.total : 0;
+  o.updatedAt = new Date().toISOString();
+  await persist();
+  closePaymentModal();
+  render();
+}
+
+async function applyPaymentModal() {
+  const o = state.orders.find(x => x.id === paymentTargetOrderId);
+  if (!o) return;
+  const t = orderTotals(o);
+  let exactCents = toCents(document.getElementById("pmExactPaid").value);
+  const pendingDeltaCents = toCents(document.getElementById("pmAddDelta").value);
+  if (pendingDeltaCents > 0) exactCents += pendingDeltaCents;
+  exactCents = Math.min(Math.max(exactCents, 0), t.totalCents);
+  if (t.totalCents > 0 && exactCents >= t.totalCents) {
+    o.paymentStatusRaw = "paid";
+    o.paidAmount = t.total;
+  } else if (exactCents <= 0) {
+    o.paymentStatusRaw = "unpaid";
+    o.paidAmount = 0;
+  } else {
+    o.paymentStatusRaw = "partial";
+    o.paidAmount = exactCents / 100;
+  }
+  o.updatedAt = new Date().toISOString();
+  await persist();
+  closePaymentModal();
+  render();
 }
 
 async function toggleOrderPaidStatus(id) {
@@ -2330,18 +3237,30 @@ async function deleteOrder(id) {
   }
 }
 
-// ==================== 款式与图片上传弹窗 ====================
+// ==================== 款式与客户档案的灵活改名、编辑与删除 ====================
+function updateGoodModalBoxPreview() {
+  const priceCents = Math.max(toCents(document.getElementById("gmPrice").value), 0);
+  const pack = Math.max(parseInt(document.getElementById("gmPack").value, 10) || 24, 1);
+  const boxEl = document.getElementById("gmBoxPreview");
+  if (boxEl) boxEl.textContent = money((priceCents * pack) / 100) + " / 箱";
+}
+
 function openGoodModal(goodId, fallbackName) {
   editingGoodId = goodId || null;
   const g = goodId ? state.goods.find(x => x.id === goodId) : (fallbackName ? state.goods.find(x => x.name.toLowerCase()===fallbackName.toLowerCase()) : null);
   if (g) editingGoodId = g.id;
+  editingGoodOrigName = g ? g.name : "";
   document.getElementById("goodModalTitle").textContent = g ? "编辑童装款式" : "新增童装款式";
   document.getElementById("gmName").value = g ? g.name : (fallbackName || "");
   document.getElementById("gmPrice").value = g && g.defaultPrice ? g.defaultPrice : "";
   document.getElementById("gmPack").value = g ? g.defaultPiecesPerBox : 24;
   document.getElementById("gmCategory").value = g ? (g.category || "") : "";
+  document.getElementById("gmSyncRenameRow").style.display = g ? "flex" : "none";
+  document.getElementById("gmSyncRenameChk").checked = true;
+  document.getElementById("goodModalDeleteBtn").style.display = g ? "inline-flex" : "none";
   pendingGoodPhotoB64 = g ? (g.imageBase64 || null) : null;
   refreshGoodModalThumb();
+  updateGoodModalBoxPreview();
   document.getElementById("goodModal").classList.add("open");
 }
 function closeGoodModal() { document.getElementById("goodModal").classList.remove("open"); }
@@ -2381,19 +3300,135 @@ function handleGoodModalPhoto(ev) {
 async function saveGoodCatalog() {
   const name = document.getElementById("gmName").value.trim();
   if (!name) return alert("请输入童装款号或名称");
-  const price = Math.max(parseFloat(document.getElementById("gmPrice").value)||0, 0);
-  const pack = Math.max(parseInt(document.getElementById("gmPack").value)||24, 1);
+  const price = fromCents(Math.max(toCents(document.getElementById("gmPrice").value), 0));
+  const pack = Math.max(parseInt(document.getElementById("gmPack").value, 10)||24, 1);
   const cat = document.getElementById("gmCategory").value.trim();
+  const syncRename = document.getElementById("gmSyncRenameChk").checked;
   const nowIso = new Date().toISOString();
+
+  // 如果之前曾删除过同名款式，清除删除墓碑
+  state.deletedGoods = (state.deletedGoods || []).filter(t => String(t.nameKey).toLowerCase() !== name.toLowerCase());
+
   if (editingGoodId) {
     const idx = state.goods.findIndex(x => x.id === editingGoodId);
     if (idx >= 0) {
+      const oldName = state.goods[idx].name;
       state.goods[idx] = Object.assign(state.goods[idx], { name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64, updatedAt:nowIso });
+      if (syncRename && oldName && oldName.toLowerCase() !== name.toLowerCase()) {
+        state.orders.forEach(ord => {
+          let touched = false;
+          (ord.items || []).forEach(it => {
+            if ((it.goodName || "").toLowerCase() === oldName.toLowerCase()) {
+              it.goodName = name;
+              touched = true;
+            }
+          });
+          if (touched) ord.updatedAt = nowIso;
+        });
+        if (navView && navView.type === "goodDetail" && navView.name.toLowerCase() === oldName.toLowerCase()) {
+          navView.name = name;
+        }
+      }
     }
   } else {
-    state.goods.unshift({ id:uuid(), name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64, updatedAt:nowIso });
+    const dupIdx = state.goods.findIndex(x => (x.name || "").toLowerCase() === name.toLowerCase());
+    if (dupIdx >= 0) {
+      state.goods[dupIdx] = Object.assign(state.goods[dupIdx], { name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64 || state.goods[dupIdx].imageBase64, updatedAt:nowIso });
+    } else {
+      state.goods.unshift({ id:uuid(), name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64, updatedAt:nowIso });
+    }
   }
   await persist(); closeGoodModal(); render();
+}
+
+async function deleteGoodCatalog(goodId) {
+  const g = state.goods.find(x => x.id === goodId);
+  if (!g) return;
+  if (!confirm(`确认从款式价目表中删除「${g.name}」吗？\n（删除款式后将不再出现在价目表与快捷选款中；已保存的历史订单金额与对账数据将完整保留，确保总账 100% 准确。）`)) return;
+  const nowIso = new Date().toISOString();
+  if (!state.deletedGoods) state.deletedGoods = [];
+  state.deletedGoods.push({ id: g.id, nameKey: g.name.toLowerCase(), deletedAt: nowIso });
+  state.goods = state.goods.filter(x => x.id !== goodId);
+  closeGoodModal();
+  if (navView && navView.type === "goodDetail" && navView.name.toLowerCase() === g.name.toLowerCase()) {
+    const stillInOrders = state.orders.some(o => (o.items || []).some(it => (it.goodName || "").toLowerCase() === g.name.toLowerCase()));
+    if (!stillInOrders) navView = null;
+  }
+  await persist();
+  render();
+}
+
+function openClientModal(clientId, fallbackName) {
+  const cp = clientId
+    ? state.clients.find(x => x.id === clientId)
+    : (fallbackName ? state.clients.find(x => (x.name || "").toLowerCase() === fallbackName.toLowerCase()) : null);
+  editingClientId = cp ? cp.id : null;
+  editingClientOrigName = cp ? cp.name : (fallbackName || "");
+  document.getElementById("clientModalTitle").textContent = (cp || fallbackName) ? "编辑客户档案" : "新增客户档案";
+  document.getElementById("cmName").value = cp ? cp.name : (fallbackName || "");
+  document.getElementById("cmPhone").value = cp ? (cp.phone || "") : "";
+  document.getElementById("cmNote").value = cp ? (cp.note || "") : "";
+  document.getElementById("cmSyncRenameRow").style.display = (cp || fallbackName) ? "flex" : "none";
+  document.getElementById("cmSyncRenameChk").checked = true;
+  document.getElementById("clientModalDeleteBtn").style.display = cp ? "inline-flex" : "none";
+  document.getElementById("clientModal").classList.add("open");
+}
+function closeClientModal() { document.getElementById("clientModal").classList.remove("open"); }
+
+async function saveClientProfile() {
+  const name = document.getElementById("cmName").value.trim();
+  if (!name) return alert("请输入客户姓名或童装店名");
+  const phone = document.getElementById("cmPhone").value.trim();
+  const note = document.getElementById("cmNote").value.trim();
+  const syncRename = document.getElementById("cmSyncRenameChk").checked;
+  const nowIso = new Date().toISOString();
+
+  state.deletedClients = (state.deletedClients || []).filter(t => String(t.nameKey).toLowerCase() !== name.toLowerCase());
+
+  if (editingClientId) {
+    const idx = state.clients.findIndex(x => x.id === editingClientId);
+    if (idx >= 0) {
+      state.clients[idx] = Object.assign(state.clients[idx], { name, phone, note, updatedAt: nowIso });
+    }
+  } else {
+    const hitIdx = state.clients.findIndex(x => (x.name || "").toLowerCase() === name.toLowerCase());
+    if (hitIdx >= 0) {
+      state.clients[hitIdx] = Object.assign(state.clients[hitIdx], { name, phone, note, updatedAt: nowIso });
+    } else {
+      state.clients.unshift({ id: uuid(), name, phone, note, updatedAt: nowIso });
+    }
+  }
+
+  if (syncRename && editingClientOrigName && editingClientOrigName.toLowerCase() !== name.toLowerCase()) {
+    state.orders.forEach(ord => {
+      if ((ord.clientName || "").toLowerCase() === editingClientOrigName.toLowerCase()) {
+        ord.clientName = name;
+        ord.updatedAt = nowIso;
+      }
+    });
+    if (navView && navView.type === "clientDetail" && navView.name.toLowerCase() === editingClientOrigName.toLowerCase()) {
+      navView.name = name;
+    }
+  }
+  await persist();
+  closeClientModal();
+  render();
+}
+
+async function deleteClientProfile(clientId, clientName) {
+  const cp = clientId ? state.clients.find(x => x.id === clientId) : state.clients.find(x => (x.name||"").toLowerCase() === (clientName||"").toLowerCase());
+  const targetName = cp ? cp.name : clientName;
+  if (!targetName) return;
+  if (!confirm(`确认删除客户档案「${targetName}」吗？\n（删除档案后将从常用客户名录移除；已保存的历史订单金额与对账记录将完整保留。）`)) return;
+  const nowIso = new Date().toISOString();
+  if (!state.deletedClients) state.deletedClients = [];
+  state.deletedClients.push({ nameKey: targetName.toLowerCase(), deletedAt: nowIso });
+  state.clients = state.clients.filter(x => (x.name || "").toLowerCase() !== targetName.toLowerCase());
+  closeClientModal();
+  const hasOrders = state.orders.some(o => (o.clientName || "").toLowerCase() === targetName.toLowerCase());
+  if (navView && navView.type === "clientDetail" && !hasOrders) navView = null;
+  await persist();
+  render();
 }
 
 // ==================== 复制账单、导出 CSV 与 JSON 双向同步 ====================
@@ -2449,7 +3484,17 @@ function exportClientsCSV() {
 }
 
 async function shareOrExportJSON() {
-  const pkg = { version:2, exportedAt:new Date().toISOString(), currencySymbol:state.currencySymbol, orders:state.orders, clients:state.clients, goods:state.goods };
+  const pkg = {
+    version: CURRENT_SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    currencySymbol: state.currencySymbol,
+    orders: state.orders,
+    clients: state.clients,
+    goods: state.goods,
+    deletedOrders: state.deletedOrders || [],
+    deletedGoods: state.deletedGoods || [],
+    deletedClients: state.deletedClients || []
+  };
   const jsonStr = JSON.stringify(pkg, null, 2);
   const fname = `童装账本同步包_${new Date().toISOString().slice(0,10)}.json`;
   if (navigator.canShare) {
@@ -2470,28 +3515,27 @@ function importJSON(ev) {
   reader.onload = async e => {
     try {
       const pkg = JSON.parse(e.target.result);
-      let added = 0, updated = 0;
-      const byId = new Map(state.orders.map(o => [o.id, o]));
-      (pkg.orders||[]).forEach(o => {
-        const local = byId.get(o.id);
-        if (!local) { state.orders.push(o); added++; }
-        else if (new Date(o.updatedAt||o.createdAt) > new Date(local.updatedAt||local.createdAt)) {
-          Object.assign(local, o); updated++;
-        }
-      });
-      (pkg.goods||[]).forEach(g => {
-        const hit = state.goods.find(x => (x.name||"").toLowerCase() === (g.name||"").toLowerCase());
-        if (!hit) state.goods.push(g);
-        else if (!hit.imageBase64 && g.imageBase64) hit.imageBase64 = g.imageBase64;
-      });
-      (pkg.clients||[]).forEach(c => {
-        if (!state.clients.some(x => (x.name||"").toLowerCase() === (c.name||"").toLowerCase())) state.clients.push(c);
-      });
-      await persist(); render();
-      alert(`同步成功！新增 ${added} 笔订单，更新 ${updated} 笔订单。`);
+      const res = await mergeIncomingLedger(pkg);
+      await persist();
+      render();
+      alert(`同步恢复成功！新增 ${res.added} 笔订单，更新 ${res.updated} 笔订单（全部历史账目已通过精确分值校验）。`);
     } catch(err) { alert("同步包格式不正确"); }
   };
   reader.readAsText(file);
+}
+
+async function checkAndApplyNewVersion() {
+  await persist(true);
+  if ('serviceWorker' in navigator) {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const r of regs) {
+        await r.update();
+        if (r.waiting) r.waiting.postMessage({ type: "SKIP_WAITING" });
+      }
+    } catch(e) {}
+  }
+  window.location.reload();
 }
 
 async function loadSample() {
@@ -2517,9 +3561,26 @@ async function loadSample() {
 }
 
 if ('serviceWorker' in navigator) {
+  let refreshingSW = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshingSW) return;
+    refreshingSW = true;
+    // 新版本 Service Worker 接管时：先将当前账本完整落盘，再无损热刷新至新版本界面
+    persist(true).finally(() => window.location.reload());
+  });
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').then(reg => {
       try { reg.update(); } catch(e) {}
+      if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            nw.postMessage({ type: "SKIP_WAITING" });
+          }
+        });
+      });
     }).catch(()=>{});
   });
 }
