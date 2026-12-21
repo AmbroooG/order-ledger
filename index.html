@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="童装账本">
+<meta name="theme-color" content="#246beb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c10" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>童装订单账本</title>
+<style>
+  :root {
+    --bg: #f2f2f7;
+    --card: #ffffff;
+    --card2: #eef0f6;
+    --text: #111827;
+    --sub: #6b7280;
+    --blue: #246beb;
+    --green: #16a34a;
+    --red: #dc2626;
+    --orange: #ea580c;
+    --purple: #7c3aed;
+    --border: rgba(0,0,0,0.08);
+    --nav-bg: rgba(242,242,247,0.88);
+    --tab-bg: rgba(255,255,255,0.92);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --card: #16171d;
+      --card2: #22232c;
+      --text: #f8fafc;
+      --sub: #9ca3af;
+      --blue: #3b82f6;
+      --green: #22c55e;
+      --red: #f87171;
+      --orange: #fb923c;
+      --purple: #a78bfa;
+      --border: rgba(255,255,255,0.09);
+      --nav-bg: rgba(10,10,14,0.88);
+      --tab-bg: rgba(24,25,32,0.94);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: var(--bg); color: var(--text);
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    overscroll-behavior-y: none;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header h1 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 12px 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (min-width: 740px) { .grid2 { grid-template-columns: repeat(3, 1fr); } }
+  .card {
+    background: var(--card); border-radius: 16px; padding: 14px;
+    margin-bottom: 11px; border: 1px solid var(--border);
+  }
+  .clickable { cursor: pointer; transition: transform 0.08s ease, opacity 0.12s; }
+  .clickable:active { transform: scale(0.985); opacity: 0.86; }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--sub); margin-bottom: 5px; }
+  .kpi-val { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11px; color: var(--sub); margin-top: 4px; }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    border: 1px solid var(--border); border-radius: 999px; padding: 6px 13px; font-size: 13px;
+    background: var(--card); color: var(--text); white-space: nowrap; cursor: pointer; font-weight: 500;
+  }
+  .chip.active { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 700; }
+  .seg {
+    display: flex; background: var(--card2); padding: 3px; border-radius: 11px; margin-bottom: 11px;
+  }
+  .seg button {
+    flex: 1; border: none; background: none; color: var(--sub); font-size: 13px; font-weight: 600;
+    padding: 7px 6px; border-radius: 9px; cursor: pointer;
+  }
+  .seg button.active { background: var(--card); color: var(--text); font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+  .btn {
+    border: none; border-radius: 11px; padding: 10px 15px; font-size: 14px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: rgba(220,38,38,0.15); color: var(--red); }
+  .btn-ghost { background: var(--card2); color: var(--text); }
+  .fab {
+    position: fixed; right: 18px; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 25;
+    background: var(--blue); color: #fff; border: none; border-radius: 999px;
+    padding: 13px 20px; font-size: 15px; font-weight: 800;
+    box-shadow: 0 8px 22px rgba(36,107,235,0.4); cursor: pointer;
+  }
+  .tabbar {
+    position: fixed; left: 12px; right: 12px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 30;
+    max-width: 680px; margin: 0 auto;
+    background: var(--tab-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border); border-radius: 26px;
+    display: flex; padding: 5px 6px; box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+  }
+  .tabbar button {
+    flex: 1; border: none; background: none; padding: 6px 2px; border-radius: 20px;
+    font-size: 10.5px; color: var(--sub); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+  }
+  .tabbar button.active { color: var(--blue); background: rgba(59,130,246,0.13); font-weight: 800; }
+  .tab-ico { font-size: 17px; line-height: 1.1; }
+  input, select, textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px; font-size: 15px; background: var(--card2); color: var(--text);
+  }
+  .search-wrap { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+  .b-paid { background: rgba(34,197,94,0.16); color: var(--green); }
+  .b-partial { background: rgba(251,146,60,0.18); color: var(--orange); }
+  .b-unpaid { background: rgba(248,113,113,0.18); color: var(--red); }
+  .thumb {
+    width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex-shrink: 0;
+    background: rgba(59,130,246,0.14); display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: var(--blue); overflow: hidden;
+  }
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,0.56);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--bg); width: 100%; max-width: 740px; max-height: 93vh;
+    border-radius: 22px 22px 0 0; overflow-y: auto; padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .sug-pill {
+    display: inline-block; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(59,130,246,0.16); color: var(--blue); margin-right: 6px; margin-top: 6px; cursor: pointer;
+  }
+  .bar-track { height: 7px; background: var(--card2); border-radius: 99px; overflow: hidden; margin: 7px 0; display: flex; gap: 2px; }
+  .install-banner {
+    background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff;
+    border-radius: 15px; padding: 12px 14px; margin-bottom: 12px;
+  }
+  .zoom-overlay {
+    position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.92);
+    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+  }
+  .zoom-overlay.open { display: flex; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="pageTitle">童装订单</h1>
+  <button class="btn btn-primary" style="padding:7px 14px;font-size:13px;border-radius:99px;" id="topActionBtn" onclick="openOrderModal()">＋ 新建</button>
+</header>
+
+<div class="container" id="appRoot"></div>
+<button class="fab" id="fabBtn" onclick="openOrderModal()">＋ 记一笔童装单</button>
+
+<nav class="tabbar" id="bottomTabBar">
+  <button class="active" data-tab="orders" onclick="switchTab('orders')"><span class="tab-ico">📦</span><span>童装订单</span></button>
+  <button data-tab="catalog" onclick="switchTab('catalog')"><span class="tab-ico">👕</span><span>款式价目</span></button>
+  <button data-tab="analytics" onclick="switchTab('analytics')"><span class="tab-ico">📊</span><span>统计分析</span></button>
+  <button data-tab="settings" onclick="switchTab('settings')"><span class="tab-ico">⚙️</span><span>同步与导出</span></button>
+</nav>
+
+<!-- 新建/编辑订单弹窗 -->
+<div class="modal-bg" id="orderModal">
+  <div class="modal">
+    <div class="row" style="margin-bottom:12px;">
+      <button class="btn btn-ghost" style="padding:7px 13px;border-radius:99px;" onclick="closeOrderModal()">‹ 返回取消</button>
+      <strong id="modalTitle" style="font-size:17px;">新建童装订单</strong>
+      <button class="btn btn-primary" style="padding:7px 15px;border-radius:99px;" onclick="saveOrder()">保存</button>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--sub);margin-bottom:5px;">1. 客户</div>
+      <input id="fClient" placeholder="输入客户姓名或童装店名（必填）" oninput="renderQuickModels();renderDraftItems()">
+      <div id="clientChips" class="chips" style="margin-top:8px;margin-bottom:0;"></div>
+    </div>
+
+    <div class="card" id="quickPickCard">
+      <div style="font-size:12px;color:var(--sub);margin-bottom:7px;">2. 看图快捷选款（点一下自动加 1 箱，再点 +1 箱）</div>
+      <div id="quickModelChips" class="chips" style="margin-bottom:0;"></div>
+    </div>
+
+    <div id="itemsContainer"></div>
+    <button class="btn btn-ghost" style="width:100%;margin-bottom:12px;" onclick="addDraftItem()">＋ 再添加一款童装</button>
+
+    <div class="card">
+      <div style="font-size:12px;color:var(--sub);margin-bottom:7px;">4. 结款状态与备注</div>
+      <div class="row">
+        <select id="fStatus" onchange="togglePartialInput()">
+          <option value="paid">已结清</option>
+          <option value="unpaid">未结清</option>
+          <option value="partial">部分付款</option>
+        </select>
+        <input id="fPaidAmount" type="number" step="0.01" placeholder="输入已付金额" style="display:none;" oninput="updateModalSummary()">
+      </div>
+      <input id="fDate" type="datetime-local" style="margin-top:8px;">
+      <input id="fNote" placeholder="备注（选填：尺码说明、结款备注）" style="margin-top:8px;">
+    </div>
+
+    <!-- 一体化底栏：收起键盘与保存并排，绝不重叠 -->
+    <div class="card row" style="margin-bottom:0;border-color:var(--blue);">
+      <div>
+        <div style="font-size:12px;color:var(--sub);" id="modalQtyInfo">共 0 箱 · 0 件</div>
+        <div style="font-size:21px;font-weight:800;color:var(--blue);" id="modalTotalInfo">€0.00</div>
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" style="border-radius:99px;padding:9px 12px;font-size:13px;" onclick="document.activeElement&&document.activeElement.blur()">⌄ 收起键盘</button>
+        <button class="btn btn-primary" style="border-radius:99px;padding:9px 16px;" onclick="saveOrder()">确认保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增/编辑童装款式弹窗 -->
+<div class="modal-bg" id="goodModal">
+  <div class="modal">
+    <div class="row" style="margin-bottom:12px;">
+      <button class="btn btn-ghost" style="padding:7px 13px;border-radius:99px;" onclick="closeGoodModal()">‹ 返回取消</button>
+      <strong id="goodModalTitle" style="font-size:17px;">新增童装款式</strong>
+      <button class="btn btn-primary" style="padding:7px 15px;border-radius:99px;" onclick="saveGoodCatalog()">保存</button>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--sub);margin-bottom:8px;">童装样衣图片（相册选图或直接拍照）</div>
+      <div class="row" style="justify-content:flex-start;gap:12px;">
+        <div class="thumb" id="goodModalThumbPreview" style="width:66px;height:66px;font-size:28px;">👕</div>
+        <div>
+          <label class="btn btn-primary" style="padding:7px 13px;font-size:12.5px;border-radius:99px;cursor:pointer;">
+            📷 选择照片 / 拍照
+            <input type="file" accept="image/*" style="display:none;" onchange="handleGoodModalPhoto(event)">
+          </label>
+          <button class="btn btn-red" id="goodPhotoClearBtn" style="padding:7px 10px;font-size:12px;border-radius:99px;display:none;" onclick="clearGoodModalPhoto()">删图</button>
+          <div style="font-size:11px;color:var(--sub);margin-top:5px;">图片自动压缩保存在本机，断网可用</div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--sub);margin-bottom:6px;">款式参数与非强制建议价</div>
+      <input id="gmName" placeholder="童装款号或名称（如：A102 女童连衣裙）" style="margin-bottom:8px;">
+      <div class="row" style="margin-bottom:8px;">
+        <div style="flex:1;"><label style="font-size:11px;color:var(--sub);">参考单件价 (开单可改)</label><input id="gmPrice" type="number" step="0.01" placeholder="0.00"></div>
+        <div style="flex:1;"><label style="font-size:11px;color:var(--sub);">默认每箱件数</label><input id="gmPack" type="number" value="24"></div>
+      </div>
+      <div class="chips" style="margin-bottom:6px;">
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=6">6件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=12">12件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=16">16件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=18">18件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=20">20件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=24">24件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=30">30件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=36">36件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=48">48件/箱</button>
+        <button type="button" class="chip" onclick="document.getElementById('gmPack').value=60">60件/箱</button>
+      </div>
+      <input id="gmCategory" placeholder="分类/尺码（选填，如：女童 / 90-140码）">
+    </div>
+  </div>
+</div>
+
+<!-- 大图预览层 -->
+<div class="zoom-overlay" id="zoomOverlay" onclick="this.classList.remove('open')">
+  <img id="zoomImg" style="max-width:94vw;max-height:78vh;border-radius:14px;object-fit:contain;">
+  <div id="zoomTitle" style="color:#fff;font-weight:700;margin-top:12px;"></div>
+  <button class="btn btn-ghost" style="margin-top:12px;border-radius:99px;">✕ 关闭预览</button>
+</div>
+
+<script>
+// ==================== IndexedDB 本地无限容量离线存储 ====================
+const IDB_NAME = "ChildClothesLedgerIDB";
+const IDB_STORE = "kv";
+const LEGACY_KEY = "ChildClothesLedger_Web_v2";
+
+let state = { currencySymbol: "€", orders: [], clients: [], goods: [], hideInstallBanner: false };
+let currentTab = "orders";
+let catalogSubTab = "goods";
+let statusFilter = "all";
+let datePreset = "all";
+let searchQuery = "";
+let analyticsMode = "overview";
+
+// 灵活穿透视图路由栈
+let navView = null; // { type: 'orderDetail'|'clientDetail'|'goodDetail'|'metricDrill', id/name/metric }
+let editingOrderId = null;
+let editingGoodId = null;
+let pendingGoodPhotoB64 = null;
+let draftItems = [];
+
+function openIDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = e => e.target.result.createObjectStore(IDB_STORE);
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e);
+  });
+}
+
+async function initData() {
+  try {
+    const db = await openIDB();
+    const saved = await new Promise(res => {
+      const tx = db.transaction(IDB_STORE, "readonly");
+      const r = tx.objectStore(IDB_STORE).get("appState");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    });
+    if (saved) {
+      state = Object.assign(state, saved);
+    } else {
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) {
+        state = Object.assign(state, JSON.parse(legacy));
+        await persist();
+      }
+    }
+  } catch(e) {
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    if (legacy) state = Object.assign(state, JSON.parse(legacy));
+  }
+  render();
+}
+
+async function persist() {
+  try {
+    const db = await openIDB();
+    const tx = db.transaction(IDB_STORE, "readwrite");
+    tx.objectStore(IDB_STORE).put(state, "appState");
+  } catch(e) {
+    try { localStorage.setItem(LEGACY_KEY, JSON.stringify(state)); } catch(_) {}
+  }
+}
+
+function uuid() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random()*16|0; return (c==='x'?r:(r&0x3|0x8)).toString(16);
+  });
+}
+
+function esc(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function money(v) {
+  const n = Number(v || 0);
+  return (n < 0 ? "-" : "") + state.currencySymbol + Math.abs(n).toLocaleString("zh-CN", {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function fmtDate(iso) {
+  if (!iso) return "";
+  return iso.slice(0,16).replace("T", " ");
+}
+
+function isStandalonePWA() {
+  return window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+}
+
+function inDatePreset(isoStr, preset) {
+  if (preset === "all") return true;
+  const d = new Date(isoStr);
+  const now = new Date();
+  if (preset === "today") return d.toDateString() === now.toDateString();
+  if (preset === "month") return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+  if (preset === "year") return d.getFullYear() === now.getFullYear();
+  if (preset === "week") {
+    const diff = (now - d) / 86400000;
+    return diff >= -1 && diff <= 7;
+  }
+  return true;
+}
+
+function orderTotals(o) {
+  let boxes = 0, pieces = 0, total = 0;
+  (o.items || []).forEach(it => {
+    const b = Math.max(parseInt(it.boxCount)||0, 0);
+    const p = Math.max(parseInt(it.piecesPerBox)||0, 0);
+    const up = Math.max(parseFloat(it.unitPrice)||0, 0);
+    boxes += b; pieces += b * p; total += b * p * up;
+  });
+  const paid = o.paymentStatusRaw === "paid" ? total : (o.paymentStatusRaw === "unpaid" ? 0 : Math.min(Math.max(parseFloat(o.paidAmount)||0, 0), total));
+  return { boxes, pieces, total, paid, unpaid: Math.max(total - paid, 0) };
+}
+
+function goodPhotoHTML(goodName, size=46) {
+  const g = state.goods.find(x => (x.name||"").toLowerCase() === (goodName||"").toLowerCase());
+  if (g && g.imageBase64) {
+    return `<img src="data:image/jpeg;base64,${g.imageBase64}" class="thumb" style="width:${size}px;height:${size}px;" onclick="event.stopPropagation();zoomPhoto('${esc(g.name)}')">`;
+  }
+  return `<div class="thumb" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.44)}px;">👕</div>`;
+}
+
+function zoomPhoto(goodName) {
+  const g = state.goods.find(x => (x.name||"").toLowerCase() === (goodName||"").toLowerCase());
+  if (!g || !g.imageBase64) return;
+  document.getElementById("zoomImg").src = "data:image/jpeg;base64," + g.imageBase64;
+  document.getElementById("zoomTitle").textContent = g.name;
+  document.getElementById("zoomOverlay").classList.add("open");
+}
+
+// 键盘弹出时自动避让悬浮按钮，杜绝任何按钮重叠
+window.addEventListener("focusin", e => {
+  if (["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)) {
+    document.getElementById("fabBtn").style.display = "none";
+  }
+});
+window.addEventListener("focusout", () => {
+  setTimeout(() => {
+    if (!["INPUT","TEXTAREA","SELECT"].includes((document.activeElement||{}).tagName)) {
+      document.getElementById("fabBtn").style.display = (currentTab === "orders" && !navView) ? "block" : "none";
+    }
+  }, 120);
+});
+
+function switchTab(tab) {
+  currentTab = tab;
+  navView = null;
+  searchQuery = "";
+  document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.getElementById("fabBtn").style.display = (tab === "orders") ? "block" : "none";
+  render();
+}
+
+function pushNav(viewObj) {
+  navView = viewObj;
+  document.getElementById("fabBtn").style.display = "none";
+  window.scrollTo(0, 0);
+  render();
+}
+
+function popNav() {
+  navView = null;
+  document.getElementById("fabBtn").style.display = (currentTab === "orders") ? "block" : "none";
+  render();
+}
+
+function render() {
+  const titles = { orders:"童装订单", catalog:"款式价目", analytics:"统计分析", settings:"同步与导出" };
+  const topBtn = document.getElementById("topActionBtn");
+  if (navView) {
+    const subTitles = { orderDetail:"订单详情", clientDetail:"客户对账详情", goodDetail:"童装款式详情", metricDrill: navView.title || "统计明细" };
+    document.getElementById("pageTitle").textContent = subTitles[navView.type] || "详情";
+    topBtn.textContent = "‹ 返回";
+    topBtn.onclick = popNav;
+  } else {
+    document.getElementById("pageTitle").textContent = titles[currentTab];
+    if (currentTab === "catalog") {
+      topBtn.textContent = "＋ 新增款式";
+      topBtn.onclick = () => openGoodModal();
+    } else {
+      topBtn.textContent = "＋ 新建";
+      topBtn.onclick = () => openOrderModal();
+    }
+  }
+
+  const root = document.getElementById("appRoot");
+  if (navView) {
+    if (navView.type === "orderDetail") root.innerHTML = renderOrderDetailView(navView.id);
+    else if (navView.type === "clientDetail") root.innerHTML = renderClientDetailView(navView.name);
+    else if (navView.type === "goodDetail") root.innerHTML = renderGoodDetailView(navView.name);
+    else if (navView.type === "metricDrill") root.innerHTML = renderMetricDrillView(navView.metric);
+    return;
+  }
+
+  if (currentTab === "orders") root.innerHTML = renderOrdersTab();
+  else if (currentTab === "catalog") root.innerHTML = renderCatalogTab();
+  else if (currentTab === "analytics") root.innerHTML = renderAnalyticsTab();
+  else root.innerHTML = renderSettingsTab();
+}
+
+// ==================== 1. 童装订单首页 ====================
+function renderInstallGuideBanner() {
+  if (isStandalonePWA() || state.hideInstallBanner) return "";
+  return `<div class="install-banner">
+    <div class="row">
+      <strong>📲 安装到 iPhone / iPad 桌面（永久离线使用）</strong>
+      <button onclick="state.hideInstallBanner=true;persist();render()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:99px;padding:2px 8px;font-size:11px;">知道了</button>
+    </div>
+    <div style="font-size:12.5px;margin-top:5px;line-height:1.5;opacity:0.95;">
+      点击 Safari 浏览器栏的 <strong>「分享 ⬆️」</strong> 按钮 → 选择 <strong>「添加到主屏幕」</strong> → 点击「添加」。安装后无网络也能随时记账！
+    </div>
+  </div>`;
+}
+
+function renderOrdersTab() {
+  let html = renderInstallGuideBanner();
+  if (state.orders.length === 0) {
+    return html + `<div class="card" style="text-align:center;padding:38px 20px;">
+      <div style="font-size:48px;margin-bottom:8px;">👕</div>
+      <h3 style="margin:0 0 8px;">还没有童装订单记录</h3>
+      <p style="font-size:13px;color:var(--sub);line-height:1.6;">销售端专用 · 100% 本地离线存储，无需联网。<br>按「箱数 × 每箱件数 × 灵活单件价」自动核算与对账。</p>
+      <div style="display:flex;flex-direction:column;gap:10px;max-width:250px;margin:16px auto 0;">
+        <button class="btn btn-primary" onclick="openOrderModal()">＋ 新建第一笔童装订单</button>
+        <button class="btn btn-ghost" onclick="loadSample()">✨ 加载示例童装订单</button>
+      </div>
+    </div>`;
+  }
+
+  const filtered = state.orders.filter(o => {
+    if (!inDatePreset(o.createdAt, datePreset)) return false;
+    if (statusFilter === "unpaidOnly" && o.paymentStatusRaw === "paid") return false;
+    if (statusFilter === "paid" && o.paymentStatusRaw !== "paid") return false;
+    if (statusFilter === "partial" && o.paymentStatusRaw !== "partial") return false;
+    if (statusFilter === "unpaid" && o.paymentStatusRaw !== "unpaid") return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const inC = (o.clientName||"").toLowerCase().includes(q);
+      const inG = (o.items||[]).some(i => (i.goodName||"").toLowerCase().includes(q));
+      if (!inC && !inG && !(o.note||"").toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  let sumRev=0, sumUnpaid=0, sumBoxes=0, sumPieces=0, unpaidCnt=0;
+  filtered.forEach(o => {
+    const t = orderTotals(o);
+    sumRev+=t.total; sumUnpaid+=t.unpaid; sumBoxes+=t.boxes; sumPieces+=t.pieces;
+    if (o.paymentStatusRaw !== "paid") unpaidCnt++;
+  });
+
+  html += `
+    <div class="grid2" style="margin-bottom:10px;">
+      <div class="card clickable" style="margin:0;" onclick="statusFilter='all';render()">
+        <div class="kpi-top"><span>📦 筛选订单总额</span><span>›</span></div>
+        <div class="kpi-val">${money(sumRev)}</div>
+        <div class="kpi-sub">${filtered.length} 单 · ${sumBoxes} 箱（共 ${sumPieces} 件）</div>
+      </div>
+      <div class="card clickable" style="margin:0;${statusFilter==='unpaidOnly'?'border-color:var(--red);':''}" onclick="statusFilter=(statusFilter==='unpaidOnly'?'all':'unpaidOnly');render()">
+        <div class="kpi-top"><span style="color:${sumUnpaid>0.01?'var(--red)':'var(--green)'}">${statusFilter==='unpaidOnly'?'⚠ 待收欠款 (已筛选)':'⚠ 待收欠款 (点击筛选)'}</span><span>›</span></div>
+        <div class="kpi-val" style="color:${sumUnpaid>0.01?'var(--red)':'var(--green)'}">${money(sumUnpaid)}</div>
+        <div class="kpi-sub">${sumUnpaid>0.01 ? unpaidCnt+' 单未结清 · 点击只看欠款' : '全部已结清'}</div>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <input placeholder="🔍 搜索客户、童装款号或备注..." value="${esc(searchQuery)}" oninput="searchQuery=this.value;render()">
+      ${searchQuery ? `<button class="btn btn-ghost" style="white-space:nowrap;padding:9px 12px;" onclick="searchQuery='';render()">取消</button>` : ''}
+    </div>
+
+    <div class="chips">
+      ${[['all','全部时间'],['today','今日'],['week','本周'],['month','本月'],['year','本年']].map(([k,v]) =>
+        `<button class="chip ${datePreset===k?'active':''}" onclick="datePreset='${k}';render()">${v}</button>`
+      ).join("")}
+    </div>
+    <div class="chips">
+      ${[['all','全部状态'],['unpaidOnly','待收款'],['paid','已结清'],['partial','部分付款'],['unpaid','未结清']].map(([k,v]) =>
+        `<button class="chip ${statusFilter===k?'active':''}" onclick="statusFilter='${k}';render()">${v}</button>`
+      ).join("")}
+    </div>`;
+
+  filtered.forEach(o => {
+    const t = orderTotals(o);
+    const badgeCls = o.paymentStatusRaw==='paid'?'b-paid':(o.paymentStatusRaw==='partial'?'b-partial':'b-unpaid');
+    const badgeTxt = o.paymentStatusRaw==='paid'?'✓ 已结清':(o.paymentStatusRaw==='partial'?'◐ 部分付款':'⚠ 未结清');
+    const summary = (o.items||[]).map(i => `${i.goodName} ${i.boxCount}箱(${i.boxCount*i.piecesPerBox}件)`).join("、");
+    const firstItemName = ((o.items||[])[0]||{}).goodName || "";
+    html += `<div class="card clickable" onclick="pushNav({type:'orderDetail', id:'${o.id}'})">
+      <div class="row">
+        <strong style="font-size:16px;">👤 ${esc(o.clientName)}</strong>
+        <strong style="font-size:17px;">${money(t.total)} ›</strong>
+      </div>
+      <div class="row" style="justify-content:flex-start;gap:10px;margin:8px 0;">
+        ${goodPhotoHTML(firstItemName, 38)}
+        <div style="font-size:13px;color:var(--sub);line-height:1.4;">${esc(summary)}</div>
+      </div>
+      <div class="row" style="font-size:12px;color:var(--sub);">
+        <div>
+          <span class="badge ${badgeCls}">${badgeTxt}</span>
+          ${t.unpaid>0.01 ? `<span style="color:var(--red);font-weight:700;margin-left:6px;">待收 ${money(t.unpaid)}</span>` : ''}
+        </div>
+        <span>共 ${t.boxes} 箱（${t.pieces} 件）· ${fmtDate(o.createdAt)}</span>
+      </div>
+      ${o.paymentStatusRaw!=='paid' ? `<div style="margin-top:9px;text-align:right;"><button class="btn btn-green" style="padding:5px 12px;font-size:12px;border-radius:99px;" onclick="event.stopPropagation();settleOrder('${o.id}')">✓ 一键结清</button></div>` : ''}
+    </div>`;
+  });
+  return html;
+}
+
+// ==================== 订单详情页（支持点击客户穿透、点击任意童装款式穿透） ====================
+function renderOrderDetailView(orderId) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return `<div class="card">订单不存在</div>`;
+  const t = orderTotals(o);
+  const badgeCls = o.paymentStatusRaw==='paid'?'b-paid':(o.paymentStatusRaw==='partial'?'b-partial':'b-unpaid');
+  const badgeTxt = o.paymentStatusRaw==='paid'?'✓ 已结清':(o.paymentStatusRaw==='partial'?'◐ 部分付款':'⚠ 未结清');
+
+  return `
+    <div class="card">
+      <div class="row">
+        <div class="clickable" onclick="pushNav({type:'clientDetail', name:'${esc(o.clientName)}'})">
+          <strong style="font-size:19px;">${esc(o.clientName)} <span style="color:var(--blue);">›</span></strong>
+          <div style="font-size:11.5px;color:var(--sub);margin-top:2px;">点击查看该客户全部已付/未付账单 · ${esc(o.orderNumber)}</div>
+        </div>
+        <span class="badge ${badgeCls} clickable" onclick="toggleOrderPaidStatus('${o.id}')">${badgeTxt} ▾</span>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+      <div class="row clickable" onclick="openOrderModal('${o.id}')">
+        <div>
+          <div style="font-size:12px;color:var(--sub);">订单总额（共 ${t.boxes} 箱 · ${t.pieces} 件 · 点击可改单）</div>
+          <div style="font-size:28px;font-weight:800;margin-top:2px;">${money(t.total)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:11.5px;color:var(--sub);">下单时间</div>
+          <div style="font-size:13px;font-weight:600;">${fmtDate(o.createdAt)}</div>
+        </div>
+      </div>
+      ${t.unpaid > 0.01 ? `
+        <div class="row" style="background:rgba(220,38,38,0.12);padding:9px 11px;border-radius:10px;margin-top:10px;font-size:13px;">
+          <span style="color:var(--green);font-weight:600;">已收：${money(t.paid)}</span>
+          <span style="color:var(--red);font-weight:800;">未付欠款：${money(t.unpaid)}</span>
+        </div>
+        <button class="btn btn-green" style="width:100%;margin-top:10px;" onclick="settleOrder('${o.id}')">✓ 一键标记为已结清</button>
+      ` : ''}
+    </div>
+
+    <div style="font-size:12px;color:var(--sub);margin:6px 4px;">童装款式明细（点击任意款式可看销量统计与上传图片）</div>
+    <div class="card">
+      ${(o.items||[]).map(it => {
+        const pcs = (parseInt(it.boxCount)||0) * (parseInt(it.piecesPerBox)||0);
+        const sub = pcs * (parseFloat(it.unitPrice)||0);
+        return `<div class="row clickable" style="padding:9px 0;border-bottom:1px solid var(--border);" onclick="pushNav({type:'goodDetail', name:'${esc(it.goodName)}'})">
+          <div class="row" style="justify-content:flex-start;gap:11px;">
+            ${goodPhotoHTML(it.goodName, 50)}
+            <div>
+              <strong style="font-size:15px;">${esc(it.goodName)}</strong>
+              <div style="font-size:13px;color:var(--sub);margin-top:3px;">${it.boxCount} 箱 × ${it.piecesPerBox} 件 = ${pcs} 件</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <strong style="font-size:15px;">${money(sub)} ›</strong>
+            <div style="font-size:12px;color:var(--sub);margin-top:3px;">单件 ${money(it.unitPrice)}</div>
+          </div>
+        </div>`;
+      }).join("")}
+      <div class="row" style="padding-top:10px;font-size:13.5px;">
+        <span style="color:var(--sub);">合计：${(o.items||[]).length} 款 · ${t.boxes} 箱 · 共 ${t.pieces} 件</span>
+        <strong style="color:var(--blue);font-size:16px;">${money(t.total)}</strong>
+      </div>
+    </div>
+
+    ${o.note ? `<div class="card"><div style="font-size:12px;color:var(--sub);margin-bottom:4px;">订单备注</div><div>${esc(o.note)}</div></div>` : ''}
+
+    <div class="card" style="display:flex;flex-direction:column;gap:9px;">
+      <button class="btn btn-ghost" onclick="copyOrderText('${o.id}')">📋 复制订单账单明细文本</button>
+      <button class="btn btn-primary" onclick="openOrderModal('${o.id}')">✏️ 编辑修改此订单</button>
+      <button class="btn btn-red" onclick="deleteOrder('${o.id}')">🗑 删除此订单</button>
+    </div>`;
+}
+
+// ==================== 2. 款式价目与客户档案 ====================
+function renderCatalogTab() {
+  const analytics = computeAnalytics(state.orders);
+  let html = `
+    <div class="seg">
+      <button class="${catalogSubTab==='goods'?'active':''}" onclick="catalogSubTab='goods';render()">童装款式与图片 (${state.goods.length})</button>
+      <button class="${catalogSubTab==='clients'?'active':''}" onclick="catalogSubTab='clients';render()">客户档案 (${analytics.clients.length})</button>
+    </div>
+    <div class="search-wrap">
+      <input placeholder="🔍 搜索${catalogSubTab==='goods'?'童装款号或名称':'客户名称'}..." value="${esc(searchQuery)}" oninput="searchQuery=this.value;render()">
+      ${searchQuery ? `<button class="btn btn-ghost" style="padding:9px 12px;" onclick="searchQuery='';render()">取消</button>` : ''}
+    </div>`;
+
+  if (catalogSubTab === "goods") {
+    html += `<button class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="openGoodModal()">📷 新增童装款式（上传图片 + 参考价）</button>`;
+    const list = state.goods.filter(g => !searchQuery || (g.name||"").toLowerCase().includes(searchQuery.toLowerCase()));
+    if (list.length === 0) {
+      html += `<div class="card" style="text-align:center;color:var(--sub);padding:28px;">暂无童装款式，点击上方按钮上传样衣图与参考单件价。</div>`;
+    } else {
+      list.forEach(g => {
+        const st = analytics.goods.find(x => x.name.toLowerCase() === g.name.toLowerCase());
+        html += `<div class="card row clickable" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
+          <div class="row" style="justify-content:flex-start;gap:12px;">
+            ${goodPhotoHTML(g.name, 56)}
+            <div>
+              <strong style="font-size:15.5px;">${esc(g.name)}</strong>
+              <div style="font-size:13px;color:var(--blue);font-weight:600;margin-top:3px;">参考价 ${money(g.defaultPrice)}/件 · ${g.defaultPiecesPerBox}件/箱</div>
+              <div style="font-size:11.5px;color:var(--sub);margin-top:2px;">${st ? `已售 ${st.boxes}箱(${st.pieces}件) · 均价 ${money(st.avgP)}` : '点击查看详情 · 点右侧改图/改价'}</div>
+            </div>
+          </div>
+          <button class="btn btn-ghost" style="padding:7px 11px;border-radius:99px;" onclick="event.stopPropagation();openGoodModal('${g.id}')">📷 改</button>
+        </div>`;
+      });
+    }
+  } else {
+    analytics.clients.filter(c => !searchQuery || c.name.toLowerCase().includes(searchQuery.toLowerCase())).forEach(c => {
+      html += `<div class="card clickable" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
+        <div class="row"><strong style="font-size:16px;">👤 ${esc(c.name)}</strong><span style="color:var(--sub);font-size:12px;">${c.orders}单 ›</span></div>
+        <div class="row" style="margin-top:6px;font-size:12.5px;justify-content:flex-start;gap:12px;">
+          <span style="color:var(--green);font-weight:700;">✓ 已付 ${money(c.paid)}</span>
+          <span style="color:${c.unpaid>0.01?'var(--red)':'var(--sub)'};font-weight:700;">⚠ 未付 ${money(c.unpaid)}</span>
+          <span style="color:var(--sub);">总 ${money(c.spent)}</span>
+        </div>
+      </div>`;
+    });
+  }
+  return html;
+}
+
+// ==================== 3. 统计分析（全卡片可点击穿透！） ====================
+function computeAnalytics(ordersList) {
+  let totalRev=0, totalPaid=0, totalUnpaid=0, totalBoxes=0, totalPieces=0;
+  let paidCnt=0, partialCnt=0, unpaidCnt=0;
+  const cMap = {}, gMap = {};
+
+  ordersList.forEach(o => {
+    const t = orderTotals(o);
+    totalRev+=t.total; totalPaid+=t.paid; totalUnpaid+=t.unpaid; totalBoxes+=t.boxes; totalPieces+=t.pieces;
+    if (o.paymentStatusRaw==="paid") paidCnt++;
+    else if (o.paymentStatusRaw==="partial") partialCnt++;
+    else unpaidCnt++;
+
+    const cn = o.clientName || "未命名客户";
+    if (!cMap[cn]) cMap[cn] = { name:cn, orders:0, boxes:0, pieces:0, spent:0, paid:0, unpaid:0, firstDate:"9999", lastDate:"", orderList:[], goods:{} };
+    cMap[cn].orders++; cMap[cn].boxes+=t.boxes; cMap[cn].pieces+=t.pieces;
+    cMap[cn].spent+=t.total; cMap[cn].paid+=t.paid; cMap[cn].unpaid+=t.unpaid;
+    const dStr = fmtDate(o.createdAt);
+    if (dStr && dStr < cMap[cn].firstDate) cMap[cn].firstDate = dStr;
+    if (dStr > cMap[cn].lastDate) cMap[cn].lastDate = dStr;
+    cMap[cn].orderList.push({ id:o.id, date:dStr, boxes:t.boxes, pieces:t.pieces, total:t.total, paid:t.paid, unpaid:t.unpaid, status:o.paymentStatusRaw, summary:(o.items||[]).map(x=>x.goodName).join("、") });
+
+    (o.items||[]).forEach(it => {
+      const gn = it.goodName || "未命名童装";
+      const b = parseInt(it.boxCount)||0, p = parseInt(it.piecesPerBox)||0, up = parseFloat(it.unitPrice)||0;
+      const pcs = b*p, sub = pcs*up;
+      if (!cMap[cn].goods[gn]) cMap[cn].goods[gn] = { name:gn, boxes:0, pieces:0, spent:0 };
+      cMap[cn].goods[gn].boxes += b; cMap[cn].goods[gn].pieces += pcs; cMap[cn].goods[gn].spent += sub;
+
+      if (!gMap[gn]) gMap[gn] = { name:gn, boxes:0, pieces:0, rev:0, orders:0, minP:Infinity, maxP:0, clients:{}, tx:[] };
+      gMap[gn].boxes += b; gMap[gn].pieces += pcs; gMap[gn].rev += sub; gMap[gn].orders++;
+      if (up > 0) { gMap[gn].minP = Math.min(gMap[gn].minP, up); gMap[gn].maxP = Math.max(gMap[gn].maxP, up); }
+      if (!gMap[gn].clients[cn]) gMap[gn].clients[cn] = { name:cn, boxes:0, pieces:0, rev:0 };
+      gMap[gn].clients[cn].boxes += b; gMap[gn].clients[cn].pieces += pcs; gMap[gn].clients[cn].rev += sub;
+      gMap[gn].tx.push({ orderId:o.id, client:cn, date:dStr, boxes:b, pack:p, pieces:pcs, price:up, sub, status:o.paymentStatusRaw });
+    });
+  });
+
+  const goodsArr = Object.values(gMap).map(g => Object.assign(g, { avgP: g.pieces ? g.rev/g.pieces : 0 })).sort((a,b)=>b.rev-a.rev);
+  return {
+    totalRev, totalPaid, totalUnpaid, totalBoxes, totalPieces,
+    paidCnt, partialCnt, unpaidCnt,
+    clients: Object.values(cMap).sort((a,b)=>b.spent-a.spent),
+    goods: goodsArr
+  };
+}
+
+function renderAnalyticsTab() {
+  const filteredOrders = state.orders.filter(o => inDatePreset(o.createdAt, datePreset));
+  const data = computeAnalytics(filteredOrders);
+
+  let html = `
+    <div class="seg">
+      <button class="${analyticsMode==='overview'?'active':''}" onclick="analyticsMode='overview';render()">总览看板</button>
+      <button class="${analyticsMode==='clients'?'active':''}" onclick="analyticsMode='clients';render()">按客户统计</button>
+      <button class="${analyticsMode==='goods'?'active':''}" onclick="analyticsMode='goods';render()">按款式统计</button>
+    </div>
+    <div class="chips">
+      ${[['all','全部'],['today','今日'],['week','本周'],['month','本月'],['year','本年']].map(([k,v]) =>
+        `<button class="chip ${datePreset===k?'active':''}" onclick="datePreset='${k}';render()">${v}</button>`
+      ).join("")}
+    </div>`;
+
+  if (filteredOrders.length === 0) {
+    return html + `<div class="card" style="text-align:center;color:var(--sub);padding:34px;">当前时间范围内暂无订单数据</div>`;
+  }
+
+  if (analyticsMode === "overview") {
+    const rate = data.totalRev > 0 ? (data.totalPaid / data.totalRev * 100) : 100;
+    html += `
+      <div style="font-size:11.5px;color:var(--sub);margin-bottom:8px;">提示：点击下方任意统计卡片或状态，均可展开对应明细</div>
+      <div class="grid2" style="margin-bottom:11px;">
+        <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'revenue', title:'销售总额明细'})">
+          <div class="kpi-top"><span>📈 销售总额</span><span>›</span></div>
+          <div class="kpi-val">${money(data.totalRev)}</div>
+          <div class="kpi-sub">共 ${filteredOrders.length} 笔童装订单</div>
+        </div>
+        <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'paid', title:'已收金额明细'})">
+          <div class="kpi-top"><span style="color:var(--green)">✓ 已收金额</span><span>›</span></div>
+          <div class="kpi-val" style="color:var(--green)">${money(data.totalPaid)}</div>
+          <div class="kpi-sub">回款率 ${rate.toFixed(1)}%</div>
+        </div>
+        <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'unpaid', title:'待收欠款催收清单'})">
+          <div class="kpi-top"><span style="color:var(--red)">⚠ 待收欠款</span><span>›</span></div>
+          <div class="kpi-val" style="color:var(--red)">${money(data.totalUnpaid)}</div>
+          <div class="kpi-sub">${data.unpaidCnt + data.partialCnt} 笔未结清</div>
+        </div>
+        <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'boxes', title:'出货箱数排行'})">
+          <div class="kpi-top"><span style="color:var(--orange)">📦 总出货箱数</span><span>›</span></div>
+          <div class="kpi-val">${data.totalBoxes} 箱</div>
+          <div class="kpi-sub">均单 ${(data.totalBoxes/filteredOrders.length).toFixed(1)} 箱</div>
+        </div>
+        <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'pieces', title:'出货件数与均价'})">
+          <div class="kpi-top"><span style="color:var(--blue)">👕 童装总出货件数</span><span>›</span></div>
+          <div class="kpi-val">${data.totalPieces} 件</div>
+          <div class="kpi-sub">单件均价 ${money(data.totalPieces?data.totalRev/data.totalPieces:0)}</div>
+        </div>
+        <div class="card clickable" style="margin:0;" onclick="pushNav({type:'metricDrill', metric:'clients', title:'拿货客户汇总'})">
+          <div class="kpi-top"><span style="color:var(--purple)">👥 拿货客户 / 款数</span><span>›</span></div>
+          <div class="kpi-val">${data.clients.length}人 / ${data.goods.length}款</div>
+          <div class="kpi-sub">均单 ${money(data.totalRev/filteredOrders.length)}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row"><strong>收款结清结构（点击状态查看订单）</strong><span style="color:var(--green);font-weight:700;font-size:13px;">回款率 ${rate.toFixed(1)}%</span></div>
+        <div class="bar-track" style="height:10px;margin:10px 0;">
+          <div style="width:${rate}%;background:var(--green);border-radius:99px;"></div>
+          ${rate < 99.9 ? `<div style="flex:1;background:var(--red);border-radius:99px;"></div>` : ''}
+        </div>
+        <div class="row" style="font-size:12px;font-weight:700;">
+          <span class="clickable" style="color:var(--green);" onclick="pushNav({type:'metricDrill', metric:'st_paid', title:'已结清订单'})">✓ 已结清 ${data.paidCnt}单 ›</span>
+          <span class="clickable" style="color:var(--orange);" onclick="pushNav({type:'metricDrill', metric:'st_partial', title:'部分付款订单'})">◐ 部分付 ${data.partialCnt}单 ›</span>
+          <span class="clickable" style="color:var(--red);" onclick="pushNav({type:'metricDrill', metric:'st_unpaid', title:'未结清订单'})">⚠ 未结清 ${data.unpaidCnt}单 ›</span>
+        </div>
+      </div>`;
+  } else if (analyticsMode === "clients") {
+    data.clients.forEach((c, idx) => {
+      const paidPct = c.spent > 0 ? (c.paid/c.spent*100) : 100;
+      html += `<div class="card clickable" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
+        <div class="row">
+          <strong>#${idx+1} ${esc(c.name)}</strong>
+          <span style="font-size:11.5px;color:var(--sub);">${c.firstDate.slice(0,10)} ~ ${c.lastDate.slice(0,10)} ›</span>
+        </div>
+        <div class="row" style="margin:9px 0;gap:7px;">
+          <div style="flex:1;background:var(--card2);padding:8px;border-radius:10px;"><div style="font-size:10.5px;color:var(--sub);">拿货总额</div><strong style="font-size:13.5px;">${money(c.spent)}</strong></div>
+          <div style="flex:1;background:rgba(34,197,94,0.14);padding:8px;border-radius:10px;"><div style="font-size:10.5px;color:var(--green);">✓ 已付金额</div><strong style="font-size:13.5px;color:var(--green);">${money(c.paid)}</strong></div>
+          <div style="flex:1;background:${c.unpaid>0.01?'rgba(248,113,113,0.16)':'var(--card2)'};padding:8px;border-radius:10px;"><div style="font-size:10.5px;color:${c.unpaid>0.01?'var(--red)':'var(--sub)'};">⚠ 未付欠款</div><strong style="font-size:13.5px;color:${c.unpaid>0.01?'var(--red)':'var(--sub)'};">${money(c.unpaid)}</strong></div>
+        </div>
+        <div class="bar-track">
+          <div style="width:${paidPct}%;background:var(--green);border-radius:99px;"></div>
+          ${paidPct < 99.9 ? `<div style="flex:1;background:var(--red);border-radius:99px;"></div>` : ''}
+        </div>
+        <div class="row" style="font-size:12px;color:var(--sub);">
+          <span>${c.orders} 单 · ${c.boxes} 箱（共 ${c.pieces} 件）</span>
+          <span>点击查看逐笔日期对账单 ›</span>
+        </div>
+      </div>`;
+    });
+  } else {
+    data.goods.forEach((g, idx) => {
+      const pct = data.totalRev > 0 ? (g.rev/data.totalRev*100) : 0;
+      html += `<div class="card clickable" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
+        <div class="row">
+          <div class="row" style="justify-content:flex-start;gap:10px;">
+            ${goodPhotoHTML(g.name, 46)}
+            <div>
+              <strong>#${idx+1} ${esc(g.name)}</strong>
+              <div style="font-size:12px;color:var(--sub);margin-top:2px;">单件均价 ${money(g.avgP)}/件</div>
+            </div>
+          </div>
+          <strong style="font-size:16px;">${money(g.rev)} ›</strong>
+        </div>
+        <div class="bar-track"><div style="width:${Math.max(pct,4)}%;background:var(--orange);border-radius:99px;"></div></div>
+        <div class="row" style="font-size:12px;color:var(--sub);">
+          <span>累计 ${g.boxes} 箱 · 共 ${g.pieces} 件</span>
+          <span>占全店 ${pct.toFixed(1)}%</span>
+        </div>
+      </div>`;
+    });
+  }
+  return html;
+}
+
+function renderMetricDrillView(metric) {
+  const filteredOrders = state.orders.filter(o => inDatePreset(o.createdAt, datePreset));
+  const data = computeAnalytics(filteredOrders);
+  if (metric === "unpaid" || metric === "st_unpaid" || metric === "st_partial") {
+    const list = filteredOrders.filter(o => metric==="unpaid" ? o.paymentStatusRaw!=="paid" : o.paymentStatusRaw===metric.replace("st_",""));
+    if (list.length === 0) return `<div class="card" style="text-align:center;padding:30px;color:var(--sub);">暂无此类订单记录</div>`;
+    return list.map(o => {
+      const t = orderTotals(o);
+      return `<div class="card row clickable" onclick="pushNav({type:'orderDetail', id:'${o.id}'})">
+        <div>
+          <strong>👤 ${esc(o.clientName)}</strong>
+          <div style="font-size:12px;color:var(--sub);margin-top:3px;">${fmtDate(o.createdAt)} · ${t.boxes}箱(${t.pieces}件) · 总 ${money(t.total)}</div>
+          <div style="font-size:12.5px;color:var(--red);font-weight:700;margin-top:3px;">未付 ${money(t.unpaid)}（已付 ${money(t.paid)}）</div>
+        </div>
+        <button class="btn btn-green" style="padding:6px 12px;font-size:12px;border-radius:99px;" onclick="event.stopPropagation();settleOrder('${o.id}')">结清</button>
+      </div>`;
+    }).join("");
+  }
+  if (metric === "boxes" || metric === "pieces") {
+    const sorted = [...data.goods].sort((a,b) => metric==="boxes" ? b.boxes-a.boxes : b.pieces-a.pieces);
+    return sorted.map(g => `<div class="card row clickable" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
+      <div class="row" style="justify-content:flex-start;gap:10px;">
+        ${goodPhotoHTML(g.name, 44)}
+        <div><strong>${esc(g.name)}</strong><div style="font-size:12px;color:var(--sub);">均价 ${money(g.avgP)}/件 · 总额 ${money(g.rev)}</div></div>
+      </div>
+      <strong style="color:var(--blue);">${metric==="boxes" ? g.boxes+" 箱" : g.pieces+" 件"} ›</strong>
+    </div>`).join("");
+  }
+  if (metric === "clients") {
+    return data.clients.map(c => `<div class="card row clickable" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
+      <div><strong>${esc(c.name)}</strong><div style="font-size:12px;color:var(--sub);">已付 ${money(c.paid)} · 未付 ${money(c.unpaid)}</div></div>
+      <strong>${money(c.spent)} ›</strong>
+    </div>`).join("");
+  }
+  const list = metric === "paid" || metric === "st_paid"
+    ? filteredOrders.filter(o => orderTotals(o).paid > 0.01)
+    : filteredOrders;
+  return list.map(o => {
+    const t = orderTotals(o);
+    return `<div class="card row clickable" onclick="pushNav({type:'orderDetail', id:'${o.id}'})">
+      <div><strong>${esc(o.clientName)}</strong><div style="font-size:12px;color:var(--sub);">${fmtDate(o.createdAt)} · ${t.boxes}箱(${t.pieces}件)</div></div>
+      <div style="text-align:right;"><strong>${money(t.total)} ›</strong><div style="font-size:11px;color:var(--green);">已收 ${money(t.paid)}</div></div>
+    </div>`;
+  }).join("");
+}
+
+function renderClientDetailView(clientName) {
+  const data = computeAnalytics(state.orders);
+  const c = data.clients.find(x => x.name.toLowerCase() === (clientName||"").toLowerCase());
+  if (!c) return `<div class="card">暂无该客户记录</div>`;
+  const unpaidList = c.orderList.filter(r => r.unpaid > 0.01);
+  const paidList = c.orderList.filter(r => r.paid > 0.01);
+  const gList = Object.values(c.goods).sort((a,b)=>b.spent-a.spent);
+
+  return `
+    <div class="card">
+      <h3 style="margin:0 0 10px;">👤 ${esc(c.name)}</h3>
+      <div class="grid2">
+        <div><div class="kpi-top">拿货总额</div><div class="kpi-val">${money(c.spent)}</div></div>
+        <div><div class="kpi-top" style="color:var(--green)">✓ 已付金额</div><div class="kpi-val" style="color:var(--green)">${money(c.paid)}</div></div>
+        <div><div class="kpi-top" style="color:var(--red)">⚠ 未付欠款</div><div class="kpi-val" style="color:${c.unpaid>0.01?'var(--red)':'var(--green)'}">${money(c.unpaid)}</div></div>
+        <div><div class="kpi-top">总箱数 / 总件数</div><div class="kpi-val">${c.boxes}箱 (${c.pieces}件)</div></div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="openOrderModal(null, '${esc(c.name)}')">＋ 给该客户记新单</button>
+        <button class="btn btn-ghost" style="flex:1;" onclick="copyClientStatement('${esc(c.name)}')">📋 复制对账单</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:rgba(248,113,113,0.35);">
+      <div class="row" style="margin-bottom:8px;"><strong style="color:var(--red);">⚠ 未付欠款账单（含日期 · 共 ${unpaidList.length} 笔）</strong><strong style="color:var(--red);">${money(c.unpaid)}</strong></div>
+      ${unpaidList.length === 0 ? `<div style="font-size:12.5px;color:var(--sub);">该客户目前无任何未付欠款。</div>` : unpaidList.map(r => `
+        <div class="row clickable" style="padding:8px 0;border-top:1px solid var(--border);" onclick="pushNav({type:'orderDetail', id:'${r.id}'})">
+          <div><div style="font-size:13px;font-weight:700;">${r.date}</div><div style="font-size:12px;color:var(--sub);">${r.boxes}箱(${r.pieces}件) · 总 ${money(r.total)} | 已付 ${money(r.paid)}</div></div>
+          <div style="text-align:right;"><strong style="color:var(--red);font-size:13.5px;">未付 ${money(r.unpaid)} ›</strong></div>
+        </div>`).join("")}
+    </div>
+
+    <div class="card" style="border-color:rgba(34,197,94,0.35);">
+      <div class="row" style="margin-bottom:8px;"><strong style="color:var(--green);">✓ 已付账款记录（含日期 · 共 ${paidList.length} 笔）</strong><strong style="color:var(--green);">${money(c.paid)}</strong></div>
+      ${paidList.length === 0 ? `<div style="font-size:12.5px;color:var(--sub);">暂无已收款记录。</div>` : paidList.map(r => `
+        <div class="row clickable" style="padding:8px 0;border-top:1px solid var(--border);" onclick="pushNav({type:'orderDetail', id:'${r.id}'})">
+          <div><div style="font-size:13px;font-weight:700;">${r.date}</div><div style="font-size:12px;color:var(--sub);">${r.boxes}箱(${r.pieces}件) · ${esc(r.summary)}</div></div>
+          <strong style="color:var(--green);font-size:13.5px;">已付 ${money(r.paid)} ›</strong>
+        </div>`).join("")}
+    </div>
+
+    <div class="card">
+      <strong>👕 该客户所拿童装款式汇总（点击款式看详情）</strong>
+      ${gList.map((g,i) => `<div class="row clickable" style="padding:10px 0;border-bottom:1px solid var(--border);" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
+        <div class="row" style="justify-content:flex-start;gap:10px;">
+          ${goodPhotoHTML(g.name, 42)}
+          <div><strong>${i+1}. ${esc(g.name)}</strong><div style="font-size:12px;color:var(--sub);">${g.boxes} 箱 · 共 ${g.pieces} 件 · 均价 ${money(g.pieces?g.spent/g.pieces:0)}/件</div></div>
+        </div>
+        <strong>${money(g.spent)} ›</strong>
+      </div>`).join("")}
+    </div>`;
+}
+
+function renderGoodDetailView(goodName) {
+  const data = computeAnalytics(state.orders);
+  const g = data.goods.find(x => x.name.toLowerCase() === (goodName||"").toLowerCase());
+  const cat = state.goods.find(x => (x.name||"").toLowerCase() === (goodName||"").toLowerCase());
+
+  let html = `<div class="card row">
+    <div class="row" style="justify-content:flex-start;gap:12px;">
+      ${goodPhotoHTML(goodName, 64)}
+      <div>
+        <strong style="font-size:17px;">${esc(goodName)}</strong>
+        <div style="font-size:13px;color:var(--blue);margin-top:3px;">参考价：${money(cat?cat.defaultPrice:0)}/件 · 默认 ${cat?cat.defaultPiecesPerBox:24}件/箱</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="padding:7px 12px;font-size:12px;border-radius:99px;" onclick="openGoodModal('${cat?cat.id:''}', '${esc(goodName)}')">📷 传图/改价</button>
+  </div>`;
+
+  if (!g) return html + `<div class="card" style="text-align:center;color:var(--sub);padding:24px;">该款式暂无历史销售订单</div>`;
+  const cList = Object.values(g.clients).sort((a,b)=>b.rev-a.rev);
+
+  return html + `
+    <div class="grid2" style="margin-bottom:11px;">
+      <div class="card" style="margin:0;"><div class="kpi-top">累计销售额</div><div class="kpi-val">${money(g.rev)}</div></div>
+      <div class="card" style="margin:0;"><div class="kpi-top">累计出货</div><div class="kpi-val">${g.boxes}箱 (${g.pieces}件)</div></div>
+      <div class="card" style="margin:0;"><div class="kpi-top">加权单件均价</div><div class="kpi-val">${money(g.avgP)}/件</div></div>
+      <div class="card" style="margin:0;"><div class="kpi-top">单件价区间</div><div class="kpi-val" style="font-size:16px;">${g.minP===Infinity?'-':money(g.minP)+'~'+money(g.maxP)}</div></div>
+    </div>
+    <div class="card">
+      <strong>👤 拿货客户排行（点击客户看对账单）</strong>
+      ${cList.map((c,i) => `<div class="row clickable" style="padding:9px 0;border-bottom:1px solid var(--border);" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
+        <div><strong>${i+1}. ${esc(c.name)}</strong><div style="font-size:12px;color:var(--sub);">拿货 ${c.boxes} 箱 · 共 ${c.pieces} 件 · 均价 ${money(c.pieces?c.rev/c.pieces:0)}/件</div></div>
+        <strong>${money(c.rev)} ›</strong>
+      </div>`).join("")}
+    </div>
+    <div class="card">
+      <strong>📋 历史成交明细（点击进入订单）</strong>
+      ${g.tx.map(tx => `<div class="row clickable" style="padding:9px 0;border-bottom:1px solid var(--border);" onclick="pushNav({type:'orderDetail', id:'${tx.orderId}'})">
+        <div><strong>${esc(tx.client)}</strong><div style="font-size:12px;color:var(--sub);">${tx.date} · ${tx.boxes}箱×${tx.pack}件=${tx.pieces}件 × ${money(tx.price)}</div></div>
+        <strong>${money(tx.sub)} ›</strong>
+      </div>`).join("")}
+    </div>`;
+}
+
+// ==================== 4. 在线安装分享、双机同步与导出 ====================
+function renderSettingsTab() {
+  const onlineUrl = window.location.href.startsWith("http") ? window.location.href : "https://ambrooog.github.io/order-ledger/";
+  return `
+    <div class="card" style="border-color:var(--blue);">
+      <strong>📲 在线安装到任何 iPhone / iPad（Safari 添加到主屏幕）</strong>
+      <p style="font-size:12.5px;color:var(--sub);line-height:1.55;margin:6px 0 10px;">
+        将此在线网址发给您的 iPhone 或 iPad → 用 <strong>Safari</strong> 打开 → 点 <strong>「分享 ⬆️ → 添加到主屏幕」</strong>，即可在桌面生成独立 App 图标并<strong>100% 离线永久使用</strong>（无 7 天过期限制）：
+      </p>
+      <div class="row" style="gap:8px;">
+        <input id="shareUrlBox" readonly value="${esc(onlineUrl)}" style="font-size:12.5px;">
+        <button class="btn btn-primary" style="white-space:nowrap;" onclick="shareOnlineInstallLink()">分享链接</button>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+      <strong>🔄 iPhone ↔ iPad 账本同步（含订单与童装图片）</strong>
+      <div style="font-size:12px;color:var(--sub);">点击「发送同步包」可通过隔空投送 (AirDrop) 或微信直接发给另一台设备导入双向合并：</div>
+      <button class="btn btn-primary" onclick="shareOrExportJSON()">📤 发送 / 导出完整同步数据包 (.json)</button>
+      <label class="btn btn-ghost" style="cursor:pointer;">
+        📥 导入合并同步数据包 (.json)
+        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+      </label>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+      <strong>📊 导出 Excel 销售对账报表 (.csv 中文无乱码)</strong>
+      <button class="btn btn-ghost" onclick="exportOrdersCSV()">导出《童装订单全部明细表.csv》</button>
+      <button class="btn btn-ghost" onclick="exportClientsCSV()">导出《按客户已付/未付汇总表.csv》</button>
+    </div>
+
+    <div class="card row">
+      <strong>货币符号</strong>
+      <select style="width:140px;" onchange="state.currencySymbol=this.value;persist();render()">
+        <option value="€" ${state.currencySymbol==='€'?'selected':''}>欧元 (€)</option>
+        <option value="¥" ${state.currencySymbol==='¥'?'selected':''}>人民币 (¥)</option>
+        <option value="$" ${state.currencySymbol==='$'?'selected':''}>美元 ($)</option>
+      </select>
+    </div>
+
+    <div class="card" style="display:flex;flex-direction:column;gap:9px;">
+      <div class="row"><span style="color:var(--sub);font-size:13px;">本机已存数据</span><strong>${state.orders.length}单 · ${state.goods.length}款童装</strong></div>
+      <button class="btn btn-ghost" onclick="loadSample()">✨ 加载示例童装批发订单</button>
+    </div>`;
+}
+
+// ==================== 表单与业务操作 ====================
+function openOrderModal(orderId, presetClient) {
+  editingOrderId = orderId || null;
+  const existing = orderId ? state.orders.find(o => o.id === orderId) : null;
+  document.getElementById("modalTitle").textContent = existing ? "编辑童装订单" : "新建童装订单";
+  document.getElementById("fClient").value = existing ? existing.clientName : (presetClient || "");
+  document.getElementById("fStatus").value = existing ? existing.paymentStatusRaw : "paid";
+  document.getElementById("fPaidAmount").value = existing ? (existing.paidAmount || "") : "";
+  const localNow = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  document.getElementById("fDate").value = existing ? (existing.createdAt||localNow).slice(0,16) : localNow;
+  document.getElementById("fNote").value = existing ? (existing.note || "") : "";
+  draftItems = existing ? JSON.parse(JSON.stringify(existing.items)) : [{ id:uuid(), goodName:"", boxCount:1, piecesPerBox:24, unitPrice:"" }];
+  togglePartialInput();
+  renderClientChips();
+  renderQuickModels();
+  renderDraftItems();
+  document.getElementById("orderModal").classList.add("open");
+}
+function closeOrderModal() { document.getElementById("orderModal").classList.remove("open"); }
+function togglePartialInput() {
+  document.getElementById("fPaidAmount").style.display = document.getElementById("fStatus").value === "partial" ? "block" : "none";
+}
+
+function renderClientChips() {
+  const names = [...new Set([...state.orders.map(o=>o.clientName), ...state.clients.map(c=>c.name)].filter(Boolean))];
+  document.getElementById("clientChips").innerHTML = names.slice(0,14).map(n =>
+    `<button type="button" class="chip" onclick="document.getElementById('fClient').value='${esc(n)}';renderQuickModels();renderDraftItems()">${esc(n)}</button>`
+  ).join("");
+}
+
+function getSuggestion(goodName, clientName) {
+  const cat = state.goods.find(g => (g.name||"").toLowerCase() === (goodName||"").toLowerCase());
+  let clientLast = null;
+  if (clientName) {
+    for (const o of state.orders) {
+      if ((o.clientName||"").toLowerCase() === clientName.toLowerCase()) {
+        const hit = (o.items||[]).find(i => (i.goodName||"").toLowerCase() === (goodName||"").toLowerCase());
+        if (hit && hit.unitPrice > 0) { clientLast = hit; break; }
+      }
+    }
+  }
+  return {
+    refPrice: cat && cat.defaultPrice > 0 ? cat.defaultPrice : null,
+    pack: clientLast ? clientLast.piecesPerBox : (cat ? cat.defaultPiecesPerBox : 24),
+    clientPrice: clientLast ? clientLast.unitPrice : null
+  };
+}
+
+function renderQuickModels() {
+  const clientName = document.getElementById("fClient").value.trim();
+  const names = [...new Set([...state.goods.map(g=>g.name), ...state.orders.flatMap(o=>(o.items||[]).map(i=>i.goodName))].filter(Boolean))];
+  const card = document.getElementById("quickPickCard");
+  if (names.length === 0) { card.style.display = "none"; return; }
+  card.style.display = "block";
+  document.getElementById("quickModelChips").innerHTML = names.map(n => {
+    const sug = getSuggestion(n, clientName);
+    const p = sug.clientPrice || sug.refPrice || 0;
+    const cnt = draftItems.filter(i => (i.goodName||"").toLowerCase()===n.toLowerCase()).reduce((s,i)=>s+(parseInt(i.boxCount)||0), 0);
+    return `<button type="button" class="chip ${cnt>0?'active':''}" onclick="quickPickModel('${esc(n)}')">${esc(n)} (${sug.pack}件·${money(p)}) ${cnt>0?'['+cnt+'箱]':''}</button>`;
+  }).join("");
+}
+
+function quickPickModel(name) {
+  const clientName = document.getElementById("fClient").value.trim();
+  const sug = getSuggestion(name, clientName);
+  const p = sug.clientPrice || sug.refPrice || "";
+  const hit = draftItems.find(i => (i.goodName||"").toLowerCase() === name.toLowerCase());
+  if (hit) hit.boxCount = (parseInt(hit.boxCount)||0) + 1;
+  else if (draftItems.length === 1 && !draftItems[0].goodName) {
+    draftItems[0] = { id:uuid(), goodName:name, boxCount:1, piecesPerBox:sug.pack, unitPrice:p };
+  } else {
+    draftItems.push({ id:uuid(), goodName:name, boxCount:1, piecesPerBox:sug.pack, unitPrice:p });
+  }
+  renderQuickModels();
+  renderDraftItems();
+}
+
+function addDraftItem() {
+  draftItems.push({ id:uuid(), goodName:"", boxCount:1, piecesPerBox:24, unitPrice:"" });
+  renderDraftItems();
+}
+
+function adjBox(idx, delta) {
+  draftItems[idx].boxCount = Math.max((parseInt(draftItems[idx].boxCount)||1) + delta, 1);
+  renderQuickModels();
+  renderDraftItems();
+}
+
+function renderDraftItems() {
+  const clientName = document.getElementById("fClient").value.trim();
+  document.getElementById("itemsContainer").innerHTML = draftItems.map((it, idx) => {
+    const b = Math.max(parseInt(it.boxCount)||0, 0);
+    const p = Math.max(parseInt(it.piecesPerBox)||0, 0);
+    const up = Math.max(parseFloat(it.unitPrice)||0, 0);
+    const sug = it.goodName ? getSuggestion(it.goodName, clientName) : {};
+    return `<div class="card">
+      <div class="row" style="margin-bottom:9px;">
+        ${goodPhotoHTML(it.goodName, 40)}
+        <input placeholder="童装款号或名称（如 A102 连衣裙）" value="${esc(it.goodName)}" oninput="draftItems[${idx}].goodName=this.value;updateModalSummary()">
+        ${draftItems.length>1 ? `<button type="button" class="btn btn-red" style="padding:7px 10px;" onclick="draftItems.splice(${idx},1);renderQuickModels();renderDraftItems()">删</button>` : ''}
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <span style="font-size:13px;color:var(--sub);width:46px;">箱数</span>
+        <button type="button" class="btn btn-ghost" style="padding:6px 11px;" onclick="adjBox(${idx},-1)">－</button>
+        <input type="number" value="${it.boxCount}" style="width:64px;text-align:center;font-weight:700;" oninput="draftItems[${idx}].boxCount=this.value;updateModalSummary()">
+        <button type="button" class="btn btn-ghost" style="padding:6px 11px;" onclick="adjBox(${idx},1)">＋</button>
+        <button type="button" class="chip" onclick="adjBox(${idx},2)">+2箱</button>
+        <button type="button" class="chip" onclick="adjBox(${idx},5)">+5箱</button>
+      </div>
+      <div class="row" style="margin-bottom:8px;">
+        <div style="flex:1;"><label style="font-size:11px;color:var(--sub);">每箱件数 (件/箱)</label><input type="number" value="${it.piecesPerBox}" oninput="draftItems[${idx}].piecesPerBox=this.value;updateModalSummary()"></div>
+        <div style="flex:1.2;"><label style="font-size:11px;color:var(--sub);">单件价 (${state.currencySymbol}/件，自由改)</label><input type="number" step="0.01" placeholder="输入单价" value="${it.unitPrice}" oninput="draftItems[${idx}].unitPrice=this.value;updateModalSummary()"></div>
+      </div>
+      <div>
+        ${sug.refPrice ? `<span class="sug-pill" onclick="draftItems[${idx}].unitPrice=${sug.refPrice};renderDraftItems()">款式参考 ${money(sug.refPrice)}</span>` : ''}
+        ${sug.clientPrice ? `<span class="sug-pill" style="background:rgba(34,197,94,0.16);color:var(--green);" onclick="draftItems[${idx}].unitPrice=${sug.clientPrice};renderDraftItems()">该客上次 ${money(sug.clientPrice)}</span>` : ''}
+      </div>
+      <div style="font-size:12.5px;color:var(--sub);margin-top:8px;text-align:right;" id="sub_${idx}">
+        ${b}箱 × ${p}件 = <strong>${b*p}件</strong> · 小计 <strong style="color:var(--blue)">${money(b*p*up)}</strong>
+      </div>
+    </div>`;
+  }).join("");
+  updateModalSummary();
+}
+
+function updateModalSummary() {
+  let boxes=0, pieces=0, total=0;
+  draftItems.forEach((it, idx) => {
+    const b = Math.max(parseInt(it.boxCount)||0, 0), p = Math.max(parseInt(it.piecesPerBox)||0, 0), up = Math.max(parseFloat(it.unitPrice)||0, 0);
+    if ((it.goodName||"").trim()) { boxes+=b; pieces+=b*p; total+=b*p*up; }
+    const el = document.getElementById("sub_"+idx);
+    if (el) el.innerHTML = `${b}箱 × ${p}件 = <strong>${b*p}件</strong> · 小计 <strong style="color:var(--blue)">${money(b*p*up)}</strong>`;
+  });
+  document.getElementById("modalQtyInfo").textContent = `共 ${boxes} 箱 · ${pieces} 件`;
+  document.getElementById("modalTotalInfo").textContent = money(total);
+}
+
+async function saveOrder() {
+  const clientName = document.getElementById("fClient").value.trim();
+  if (!clientName) return alert("请输入或点选客户名称");
+  const valid = draftItems.filter(i => (i.goodName||"").trim());
+  if (valid.length === 0) return alert("请至少填写一款童装");
+  const nowIso = new Date().toISOString();
+  const existing = editingOrderId ? state.orders.find(o => o.id === editingOrderId) : null;
+  const orderObj = {
+    id: editingOrderId || uuid(),
+    orderNumber: existing ? existing.orderNumber : ("TZ-" + Date.now().toString().slice(-8)),
+    clientName,
+    createdAt: new Date(document.getElementById("fDate").value || nowIso).toISOString(),
+    updatedAt: nowIso,
+    paymentStatusRaw: document.getElementById("fStatus").value,
+    paidAmount: parseFloat(document.getElementById("fPaidAmount").value) || 0,
+    note: document.getElementById("fNote").value.trim(),
+    items: valid.map((it, idx) => ({
+      id: it.id || uuid(),
+      goodName: it.goodName.trim(),
+      boxCount: Math.max(parseInt(it.boxCount)||1, 1),
+      piecesPerBox: Math.max(parseInt(it.piecesPerBox)||1, 1),
+      unitPrice: Math.max(parseFloat(it.unitPrice)||0, 0),
+      sortIndex: idx
+    }))
+  };
+  if (editingOrderId) {
+    const i = state.orders.findIndex(o => o.id === editingOrderId);
+    if (i >= 0) state.orders[i] = orderObj;
+  } else {
+    state.orders.unshift(orderObj);
+  }
+  if (!state.clients.some(c => (c.name||"").toLowerCase() === clientName.toLowerCase())) {
+    state.clients.push({ id:uuid(), name:clientName, phone:"", note:"" });
+  }
+  orderObj.items.forEach(it => {
+    if (!state.goods.some(g => (g.name||"").toLowerCase() === it.goodName.toLowerCase())) {
+      state.goods.push({ id:uuid(), name:it.goodName, defaultPiecesPerBox:it.piecesPerBox, defaultPrice:it.unitPrice, category:"" });
+    }
+  });
+  await persist(); closeOrderModal(); render();
+}
+
+async function settleOrder(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (o) { o.paymentStatusRaw = "paid"; o.paidAmount = orderTotals(o).total; o.updatedAt = new Date().toISOString(); await persist(); render(); }
+}
+
+async function toggleOrderPaidStatus(id) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  o.paymentStatusRaw = (o.paymentStatusRaw === "paid") ? "unpaid" : "paid";
+  o.paidAmount = (o.paymentStatusRaw === "paid") ? orderTotals(o).total : 0;
+  o.updatedAt = new Date().toISOString();
+  await persist(); render();
+}
+
+async function deleteOrder(id) {
+  if (confirm("确认删除此笔童装订单？")) {
+    state.orders = state.orders.filter(x => x.id !== id);
+    navView = null;
+    await persist(); render();
+  }
+}
+
+// ==================== 款式与图片上传弹窗 ====================
+function openGoodModal(goodId, fallbackName) {
+  editingGoodId = goodId || null;
+  const g = goodId ? state.goods.find(x => x.id === goodId) : (fallbackName ? state.goods.find(x => x.name.toLowerCase()===fallbackName.toLowerCase()) : null);
+  if (g) editingGoodId = g.id;
+  document.getElementById("goodModalTitle").textContent = g ? "编辑童装款式" : "新增童装款式";
+  document.getElementById("gmName").value = g ? g.name : (fallbackName || "");
+  document.getElementById("gmPrice").value = g && g.defaultPrice ? g.defaultPrice : "";
+  document.getElementById("gmPack").value = g ? g.defaultPiecesPerBox : 24;
+  document.getElementById("gmCategory").value = g ? (g.category || "") : "";
+  pendingGoodPhotoB64 = g ? (g.imageBase64 || null) : null;
+  refreshGoodModalThumb();
+  document.getElementById("goodModal").classList.add("open");
+}
+function closeGoodModal() { document.getElementById("goodModal").classList.remove("open"); }
+
+function refreshGoodModalThumb() {
+  const box = document.getElementById("goodModalThumbPreview");
+  const clr = document.getElementById("goodPhotoClearBtn");
+  if (pendingGoodPhotoB64) {
+    box.innerHTML = `<img src="data:image/jpeg;base64,${pendingGoodPhotoB64}" style="width:100%;height:100%;object-fit:cover;">`;
+    clr.style.display = "inline-flex";
+  } else {
+    box.innerHTML = "👕";
+    clr.style.display = "none";
+  }
+}
+function clearGoodModalPhoto() { pendingGoodPhotoB64 = null; refreshGoodModalThumb(); }
+
+function handleGoodModalPhoto(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const maxD = 540;
+      const ratio = Math.min(maxD / Math.max(img.width, img.height), 1);
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * ratio); c.height = Math.round(img.height * ratio);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      pendingGoodPhotoB64 = c.toDataURL("image/jpeg", 0.72).split(",")[1];
+      refreshGoodModalThumb();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function saveGoodCatalog() {
+  const name = document.getElementById("gmName").value.trim();
+  if (!name) return alert("请输入童装款号或名称");
+  const price = Math.max(parseFloat(document.getElementById("gmPrice").value)||0, 0);
+  const pack = Math.max(parseInt(document.getElementById("gmPack").value)||24, 1);
+  const cat = document.getElementById("gmCategory").value.trim();
+  if (editingGoodId) {
+    const idx = state.goods.findIndex(x => x.id === editingGoodId);
+    if (idx >= 0) {
+      state.goods[idx] = Object.assign(state.goods[idx], { name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64 });
+    }
+  } else {
+    state.goods.unshift({ id:uuid(), name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64 });
+  }
+  await persist(); closeGoodModal(); render();
+}
+
+// ==================== 复制账单、导出 CSV 与 JSON 双向同步 ====================
+function copyOrderText(id) {
+  const o = state.orders.find(x => x.id === id); if (!o) return;
+  const t = orderTotals(o);
+  const lines = [`【童装销售订单明细】`, `单号：${o.orderNumber}`, `客户：${o.clientName}`, `时间：${fmtDate(o.createdAt)}`, `----------------`];
+  (o.items||[]).forEach(i => lines.push(`• ${i.goodName}：${i.boxCount}箱×${i.piecesPerBox}件=${i.boxCount*i.piecesPerBox}件 × ${money(i.unitPrice)} = ${money(i.boxCount*i.piecesPerBox*i.unitPrice)}`));
+  lines.push(`----------------`, `合计：${t.boxes}箱（共${t.pieces}件）`, `总额：${money(t.total)} | 已付：${money(t.paid)} | 未付：${money(t.unpaid)}`);
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("已复制订单账单明细！"));
+}
+
+function copyClientStatement(clientName) {
+  const c = computeAnalytics(state.orders).clients.find(x => x.name === clientName); if (!c) return;
+  const lines = [`【童装客户对账单】`, `客户：${c.name}`, `拿货总额：${money(c.spent)}`, `已付金额：${money(c.paid)}`, `未付欠款：${money(c.unpaid)}`, `总箱数：${c.boxes}箱（${c.pieces}件）`, `----------------`];
+  c.orderList.forEach(r => lines.push(`• ${r.date} | ${r.boxes}箱(${r.pieces}件) 总${money(r.total)} | 已付${money(r.paid)} | 未付${money(r.unpaid)}`));
+  navigator.clipboard.writeText(lines.join("\n")).then(() => alert("已复制客户带日期对账单！"));
+}
+
+async function shareOnlineInstallLink() {
+  const url = document.getElementById("shareUrlBox").value;
+  if (navigator.share) {
+    try { await navigator.share({ title:"童装订单账本（离线版安装）", text:"用 Safari 打开此链接并点击「添加到主屏幕」即可离线使用童装订单账本：", url }); return; } catch(e) {}
+  }
+  await navigator.clipboard.writeText(url);
+  alert("已复制安装网址！发给 iPhone/iPad 后用 Safari 打开并点「添加到主屏幕」即可。");
+}
+
+function downloadBlob(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+}
+
+function exportOrdersCSV() {
+  const rows = ["订单编号,订单时间,客户名称,童装款式,箱数,每箱件数,总件数,单件价,该款小计,整单总额,已付金额,未付欠款,结款状态"];
+  state.orders.forEach(o => {
+    const t = orderTotals(o);
+    (o.items||[]).forEach(i => {
+      rows.push([o.orderNumber, fmtDate(o.createdAt), `"${o.clientName}"`, `"${i.goodName}"`, i.boxCount, i.piecesPerBox, i.boxCount*i.piecesPerBox, i.unitPrice, (i.boxCount*i.piecesPerBox*i.unitPrice).toFixed(2), t.total.toFixed(2), t.paid.toFixed(2), t.unpaid.toFixed(2), o.paymentStatusRaw].join(","));
+    });
+  });
+  downloadBlob(`童装订单全部明细_${new Date().toISOString().slice(0,10)}.csv`, "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+}
+
+function exportClientsCSV() {
+  const data = computeAnalytics(state.orders);
+  const rows = ["排名,客户名称,订单笔数,累计总箱数,累计总件数,拿货总额,已付金额,未付欠款,最近日期"];
+  data.clients.forEach((c, idx) => {
+    rows.push([idx+1, `"${c.name}"`, c.orders, c.boxes, c.pieces, c.spent.toFixed(2), c.paid.toFixed(2), c.unpaid.toFixed(2), c.lastDate].join(","));
+  });
+  downloadBlob(`按客户已付未付汇总_${new Date().toISOString().slice(0,10)}.csv`, "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+}
+
+async function shareOrExportJSON() {
+  const pkg = { version:2, exportedAt:new Date().toISOString(), currencySymbol:state.currencySymbol, orders:state.orders, clients:state.clients, goods:state.goods };
+  const jsonStr = JSON.stringify(pkg, null, 2);
+  const fname = `童装账本同步包_${new Date().toISOString().slice(0,10)}.json`;
+  if (navigator.canShare) {
+    try {
+      const file = new File([jsonStr], fname, { type: "application/json" });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: "童装订单账本同步包", files: [file] });
+        return;
+      }
+    } catch(e) {}
+  }
+  downloadBlob(fname, jsonStr, "application/json");
+}
+
+function importJSON(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const pkg = JSON.parse(e.target.result);
+      let added = 0, updated = 0;
+      const byId = new Map(state.orders.map(o => [o.id, o]));
+      (pkg.orders||[]).forEach(o => {
+        const local = byId.get(o.id);
+        if (!local) { state.orders.push(o); added++; }
+        else if (new Date(o.updatedAt||o.createdAt) > new Date(local.updatedAt||local.createdAt)) {
+          Object.assign(local, o); updated++;
+        }
+      });
+      (pkg.goods||[]).forEach(g => {
+        const hit = state.goods.find(x => (x.name||"").toLowerCase() === (g.name||"").toLowerCase());
+        if (!hit) state.goods.push(g);
+        else if (!hit.imageBase64 && g.imageBase64) hit.imageBase64 = g.imageBase64;
+      });
+      (pkg.clients||[]).forEach(c => {
+        if (!state.clients.some(x => (x.name||"").toLowerCase() === (c.name||"").toLowerCase())) state.clients.push(c);
+      });
+      await persist(); render();
+      alert(`同步成功！新增 ${added} 笔订单，更新 ${updated} 笔订单。`);
+    } catch(err) { alert("同步包格式不正确"); }
+  };
+  reader.readAsText(file);
+}
+
+async function loadSample() {
+  const now = new Date();
+  const d = days => new Date(now - days*86400000).toISOString();
+  const samplesGoods = [
+    { id:uuid(), name:"A102 女童碎花连衣裙", defaultPiecesPerBox:24, defaultPrice:6.50, category:"女童" },
+    { id:uuid(), name:"B205 男童纯棉卫衣套装", defaultPiecesPerBox:20, defaultPrice:7.80, category:"男童" },
+    { id:uuid(), name:"C301 儿童轻薄羽绒服", defaultPiecesPerBox:16, defaultPrice:14.50, category:"冬装" },
+    { id:uuid(), name:"E408 儿童弹力牛仔裤", defaultPiecesPerBox:24, defaultPrice:5.60, category:"裤装" },
+    { id:uuid(), name:"F112 女童加绒打底裤", defaultPiecesPerBox:36, defaultPrice:3.20, category:"女童" }
+  ];
+  samplesGoods.forEach(g => { if (!state.goods.some(x=>x.name===g.name)) state.goods.push(g); });
+  state.orders.unshift(
+    { id:uuid(), orderNumber:"TZ-20261219-01", clientName:"陈老板（米兰童装城）", createdAt:d(0), updatedAt:d(0), paymentStatusRaw:"paid", paidAmount:1240.8, note:"90-140码齐码",
+      items:[{ id:uuid(), goodName:"A102 女童碎花连衣裙", boxCount:3, piecesPerBox:24, unitPrice:6.50, sortIndex:0 }, { id:uuid(), goodName:"B205 男童纯棉卫衣套装", boxCount:2, piecesPerBox:20, unitPrice:7.80, sortIndex:1 }, { id:uuid(), goodName:"F112 女童加绒打底裤", boxCount:4, piecesPerBox:36, unitPrice:3.20, sortIndex:2 }] },
+    { id:uuid(), orderNumber:"TZ-20261218-02", clientName:"林姐宝贝屋", createdAt:d(1), updatedAt:d(1), paymentStatusRaw:"unpaid", paidAmount:0, note:"月底统一结款",
+      items:[{ id:uuid(), goodName:"C301 儿童轻薄羽绒服", boxCount:2, piecesPerBox:16, unitPrice:14.50, sortIndex:0 }, { id:uuid(), goodName:"E408 儿童弹力牛仔裤", boxCount:3, piecesPerBox:24, unitPrice:5.60, sortIndex:1 }] },
+    { id:uuid(), orderNumber:"TZ-20261217-03", clientName:"张总连锁童装", createdAt:d(2), updatedAt:d(2), paymentStatusRaw:"partial", paidAmount:500, note:"先收500定金",
+      items:[{ id:uuid(), goodName:"A102 女童碎花连衣裙", boxCount:5, piecesPerBox:24, unitPrice:6.30, sortIndex:0 }] }
+  );
+  await persist(); render();
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+initData();
+</script>
+</body>
+</html>
