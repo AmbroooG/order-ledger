@@ -119,11 +119,11 @@
   .btn-ghost { background: var(--card2); color: var(--text); }
   .fab {
     position: fixed; right: 20px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 25;
-    width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer;
+    height: 52px; padding: 0 22px 0 18px; gap: 6px; border-radius: 99px; border: none; cursor: pointer; font: inherit; font-weight: 600;
     background: var(--blue); color: #fff; box-shadow: 0 6px 18px rgba(37,99,235,0.32);
     align-items: center; justify-content: center;
   }
-  .fab .ico { width: 26px; height: 26px; }
+  .fab .ico { width: 22px; height: 22px; }
   .ico { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .grid-pair { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .meta { font-size: 12.5px; color: var(--sub); }
@@ -241,18 +241,52 @@
     cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
   }
   .icon-btn.danger { background: rgba(220,38,38,0.08); color: var(--red); }
+  .hero { display: grid; grid-template-columns: 1fr 1fr; padding: 0; margin-bottom: 12px; }
+  .hero > button { background: none; border: none; color: var(--text); font: inherit; text-align: left; padding: 16px; cursor: pointer; min-width: 0; }
+  .hero > button + button { border-left: 1px solid var(--border); }
+  .hero .kpi-val { font-size: 23px; white-space: nowrap; }
+  .search-field { position: relative; flex: 1; }
+  .search-field input { padding: 11px 38px 11px 13px; border-radius: 13px; background: var(--card); }
+  .search-field button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: none; background: none; color: var(--sub); padding: 9px; display: inline-flex; cursor: pointer; }
+  .filter-btn { border: 1px solid var(--border); background: var(--card); color: var(--text); border-radius: 13px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .filter-btn.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .day-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); margin: 18px 4px 8px; font-variant-numeric: tabular-nums; }
+  .pay-btn { border: none; border-radius: 99px; padding: 8px 17px; font: inherit; font-size: 14px; font-weight: 600; color: var(--blue); background: rgba(37,99,235,0.11); cursor: pointer; white-space: nowrap; }
+  .owed { color: var(--red); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .actions { display: flex; gap: 10px; margin-bottom: 12px; }
+  .actions button { flex: 1; border: 1px solid var(--border); border-radius: 15px; padding: 12px 4px; background: var(--card); color: var(--blue); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .actions button.main { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .actions .ico { width: 22px; height: 22px; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: rgba(37,99,235,0.11); color: var(--blue); display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0; }
+  .strip { display: flex; gap: 12px; overflow-x: auto; padding: 8px 6px 2px 0; scrollbar-width: none; }
+  .strip::-webkit-scrollbar { display: none; }
+  .tile { position: relative; border: none; background: none; color: var(--text); font: inherit; font-size: 12px; width: 66px; padding: 0; flex-shrink: 0; cursor: pointer; text-align: center; }
+  .tile .thumb { width: 58px !important; height: 58px !important; margin: 0 auto 5px; border-radius: 13px; pointer-events: none; display: flex; }
+  .tile .n { position: absolute; top: -6px; right: -2px; background: var(--blue); color: #fff; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 7px; z-index: 1; }
+  .step { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .step button { width: 34px; height: 34px; border: none; border-radius: 50%; background: var(--card2); color: var(--blue); font-size: 20px; line-height: 1; cursor: pointer; }
+  .step input { width: 44px; padding: 6px 2px; text-align: center; font-weight: 600; background: none; border: none; }
+  .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .pick { background: var(--card); border: 2px solid transparent; border-radius: 16px; padding: 12px; text-align: center; }
+  .pick.on { border-color: var(--blue); }
+  .pick .thumb { margin: 0 auto 8px; }
+  .back-btn { border: none; background: var(--card2); color: var(--text); border-radius: 50%; width: 36px; height: 36px; display: none; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+  .back-btn .ico { transform: rotate(180deg); }
+  .amount-row { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: 700; }
+  .amount-row input { font-size: 26px; font-weight: 700; background: none; border: none; padding: 6px 0; outline: none; }
   .chart-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
   .hbar-row { padding: 8px 0; border-bottom: 1px solid var(--border); }
   .hbar-row:last-child { border-bottom: none; }
 </style>
 </head>
 <body>
-<svg style="display:none" aria-hidden="true"><symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol><symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></symbol><symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14.3 4L21 14M21 20v-6h-6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol></svg>
+<svg style="display:none" aria-hidden="true"><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5a6.2 6.2 0 0 1 12.4 0M15.6 5a3.2 3.2 0 0 1 0 6.1M17.6 14a6 6 0 0 1 3.6 5.5"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="m7 7 10 10M17 7 7 17"/></symbol><symbol id="i-cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol><symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol><symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></symbol><symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L3 10M3 4v6h6M4 13a8 8 0 0 0 14.3 4L21 14M21 20v-6h-6"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol></svg>
 
 <header>
-  <div class="row" style="justify-content:flex-start;gap:8px;">
-    <h1 id="pageTitle">订单</h1>
-    <span id="headerSyncPill" style="display:none;" class="sync-pill" onclick="switchTab('sync')"></span>
+  <div class="row" style="justify-content:flex-start;gap:10px;min-width:0;">
+    <button class="back-btn" id="backBtn" aria-label="返回" onclick="popNav()"><svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <h1 id="pageTitle" class="ellipsis">订单</h1>
+    <span id="headerSyncPill" style="display:none;" class="sync-pill" onclick="openSync()"></span>
   </div>
   <button class="btn btn-primary" style="padding:7px 14px;font-size:13px;border-radius:99px;" id="topActionBtn" onclick="openOrderModal()">新建</button>
 </header>
@@ -261,21 +295,21 @@
   <div class="approval-bar" id="globalApprovalBar"></div>
   <div class="container" id="appRoot"></div>
 </main>
-<button class="fab" id="fabBtn" style="display:flex;" aria-label="新建订单" onclick="openOrderModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button>
+<button class="fab" id="fabBtn" style="display:flex;" aria-label="开单" onclick="openOrderModal()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>开单</button>
 
 <nav class="tabbar" id="bottomTabBar">
   <button class="active" data-tab="orders" onclick="switchTab('orders')"><svg class="ico" aria-hidden="true"><use href="#i-box"/></svg><span>订单</span></button>
-  <button data-tab="catalog" onclick="switchTab('catalog')"><svg class="ico" aria-hidden="true"><use href="#i-shirt"/></svg><span>款式</span></button>
+  <button data-tab="clients" onclick="switchTab('clients')"><svg class="ico" aria-hidden="true"><use href="#i-people"/></svg><span>客户</span></button>
+  <button data-tab="goods" onclick="switchTab('goods')"><svg class="ico" aria-hidden="true"><use href="#i-shirt"/></svg><span>款式</span></button>
   <button data-tab="analytics" onclick="switchTab('analytics')"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span>统计</span></button>
-  <button data-tab="sync" onclick="switchTab('sync')"><span class="tab-wrap"><svg class="ico" aria-hidden="true"><use href="#i-sync"/></svg><span id="syncTabDot" style="display:none;"></span></span><span>同步</span></button>
-  <button data-tab="settings" onclick="switchTab('settings')"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><span>设置</span></button>
+  <button data-tab="settings" onclick="switchTab('settings')"><span class="tab-wrap"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><span id="syncTabDot" style="display:none;"></span></span><span>设置</span></button>
 </nav>
 
 <!-- 新建/编辑订单弹窗 -->
 <div class="modal-bg" id="orderModal">
   <div class="modal" style="padding-bottom:0;">
     <div class="modal-head">
-      <button class="btn btn-ghost" onclick="closeOrderModal()">取消</button>
+      <button class="btn btn-ghost" onclick="cancelOrderModal()">取消</button>
       <strong id="modalTitle">新建订单</strong>
       <div>
         <button class="btn btn-ghost kb-btn" style="padding:8px 10px;" aria-label="收起键盘" onclick="document.activeElement&&document.activeElement.blur()"><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></button>
@@ -289,25 +323,26 @@
       <div id="clientChips" class="chips" style="margin-top:10px;margin-bottom:0;"></div>
     </div>
 
-    <div class="card" id="quickPickCard">
-      <div class="field-label">快捷选款</div>
-      <div id="quickModelChips" class="chips" style="margin-bottom:0;"></div>
+    <div class="card">
+      <div class="field-label" style="margin:0;">款式</div>
+      <div class="strip" id="quickModelChips"></div>
+      <div id="itemsContainer" class="list" style="padding:0;margin-top:10px;"></div>
+      <button class="btn btn-ghost" style="width:100%;margin-top:10px;color:var(--blue);" onclick="addDraftItem()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>手动添加</button>
     </div>
-
-    <div id="itemsContainer"></div>
-    <button class="btn btn-ghost" style="width:100%;margin-bottom:12px;color:var(--blue);" onclick="addDraftItem()"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>添加款式</button>
 
     <div class="card">
       <div class="field-label">收款</div>
-      <div class="row">
-        <select id="fStatus" aria-label="收款状态" onchange="togglePartialInput()">
-          <option value="paid">已结清</option>
-          <option value="unpaid">未结清</option>
-          <option value="partial">部分付款</option>
-        </select>
-        <input id="fPaidAmount" type="number" step="0.01" placeholder="已付金额" style="display:none;" oninput="updateModalSummary()">
+      <input type="hidden" id="fStatus" value="paid">
+      <div class="seg" id="fStatusSeg" style="margin:0;">
+        <button type="button" data-v="paid" onclick="setDraftStatus('paid')">已结清</button>
+        <button type="button" data-v="partial" onclick="setDraftStatus('partial')">部分付款</button>
+        <button type="button" data-v="unpaid" onclick="setDraftStatus('unpaid')">未结清</button>
       </div>
-      <input id="fDate" type="datetime-local" aria-label="订单时间" style="margin-top:8px;">
+      <input id="fPaidAmount" type="number" inputmode="decimal" step="0.01" placeholder="已收金额" style="display:none;margin-top:10px;">
+    </div>
+
+    <div class="card">
+      <input id="fDate" type="datetime-local" aria-label="订单时间">
       <input id="fNote" placeholder="备注" style="margin-top:8px;">
     </div>
 
@@ -315,6 +350,19 @@
       <div class="meta" id="modalQtyInfo">0 箱 · 0 件</div>
       <div style="font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;" id="modalTotalInfo">€0.00</div>
     </div>
+  </div>
+</div>
+
+<!-- 选款 -->
+<div class="modal-bg" id="pickModal" style="z-index:70;">
+  <div class="modal" style="min-height:80vh;">
+    <div class="modal-head">
+      <span></span>
+      <strong>选款</strong>
+      <div><button class="btn btn-primary" id="pickDoneBtn" onclick="closePicker()">完成</button></div>
+    </div>
+    <input id="pickSearch" type="search" placeholder="搜索或新增款式" autocomplete="off" style="background:var(--card);margin-bottom:12px;padding:11px 13px;" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;renderPicker()" oninput="if(!this._ime)renderPicker()">
+    <div id="pickGrid"></div>
   </div>
 </div>
 
@@ -409,29 +457,21 @@
       </div>
     </div>
 
-    <div class="card">
-      <div class="row">
-        <span class="meta">订单总额</span>
-        <strong id="pmOrderTotal" style="font-size:20px;">€0.00</strong>
-      </div>
-      <div class="row" style="margin-top:8px;font-size:14px;font-weight:600;">
-        <span style="color:var(--green);" id="pmCurPaid">已付 €0.00</span>
-        <span style="color:var(--red);" id="pmCurUnpaid">未付 €0.00</span>
-      </div>
+    <div class="card list">
+      <div class="list-row static"><span>总额</span><span id="pmOrderTotal"></span></div>
+      <div class="list-row static"><span>已收</span><span id="pmCurPaid"></span></div>
+      <div class="list-row static"><span>未付</span><span id="pmCurUnpaid" class="owed"></span></div>
     </div>
     <div class="card">
-      <label class="field-label" for="pmExactPaid">累计已收</label>
-      <input id="pmExactPaid" type="number" step="0.01" placeholder="0.00">
-      <label class="field-label" for="pmAddDelta" style="margin-top:14px;">本次新收</label>
-      <div class="row">
-        <input id="pmAddDelta" type="number" step="0.01" placeholder="0.00">
-        <button class="btn btn-ghost" style="white-space:nowrap;" onclick="addDeltaToExactPaid()">累加</button>
+      <div class="seg" id="pmSeg">
+        <button type="button" data-v="add" onclick="setPayMode('add')">本次收款</button>
+        <button type="button" data-v="set" onclick="setPayMode('set')">更正已收</button>
       </div>
+      <div class="amount-row"><span style="color:var(--sub);" id="pmCur"></span><input id="pmAmount" type="number" inputmode="decimal" step="0.01" placeholder="0.00" aria-label="金额" oninput="updatePayPreview()"></div>
+      <div class="meta" id="pmPreview" style="margin-top:6px;"></div>
     </div>
-    <div class="row">
-      <button class="btn btn-green" style="flex:1;" onclick="quickSetPaymentMode('paid')">全部结清</button>
-      <button class="btn btn-red" style="flex:1;" onclick="quickSetPaymentMode('unpaid')">设为未付</button>
-    </div>
+    <button class="btn btn-green" id="pmSettleBtn" style="width:100%;padding:13px;" onclick="quickSetPaymentMode('paid')">全部结清</button>
+    <button class="btn btn-red" id="pmResetBtn" style="width:100%;margin-top:10px;" onclick="quickSetPaymentMode('unpaid')">设为未付</button>
   </div>
 </div>
 
@@ -444,7 +484,7 @@
 
 <script>
 // ==================== IndexedDB 多版本自动无损迁移与整数分精确财务引擎 ====================
-const APP_VERSION = "v6.1";
+const APP_VERSION = "v7.0";
 const CURRENT_SCHEMA_VERSION = 6;
 const IDB_NAME = "ChildClothesLedgerIDB";
 const IDB_STORE = "kv";
@@ -463,7 +503,11 @@ let state = {
   syncConfig: null
 };
 let currentTab = "orders";
-let catalogSubTab = "goods";
+let goodCategory = "";
+let clientFilter = "all"; // all | owed
+let clientOrderFilter = "all"; // all | due | paid
+let filterOpen = false;
+let navStack = [];
 let statusFilter = "all";
 let datePreset = "all";
 let customStartDate = new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
@@ -482,8 +526,12 @@ let editingGoodOrigName = "";
 let editingClientId = null;
 let editingClientOrigName = "";
 let paymentTargetOrderId = null;
+let payMode = "add";
 let pendingGoodPhotoB64 = null;
 let draftItems = [];
+let openDraftId = null;
+let draftSnapshot = "";
+let draftOpenedUpdatedAt = null;
 
 function parseNum(v) {
   if (typeof v === "number") return Number.isFinite(v) ? v : 0;
@@ -573,7 +621,7 @@ function normalizeOrderRecord(o) {
   }
 
   return {
-    id: o.id ? String(o.id) : uuid(),
+    id: o.id ? String(o.id).toLowerCase() : uuid(),
     orderNumber: String(o.orderNumber || ("TZ-" + Date.now().toString().slice(-8))),
     clientName: String(o.clientName || "未命名客户").trim() || "未命名客户",
     createdAt: created,
@@ -641,7 +689,7 @@ function migrateAndNormalizeData(rawObj, legacyObj) {
 
   const delOrderSet = new Map();
   (Array.isArray(base.deletedOrders) ? base.deletedOrders : []).forEach(t => {
-    if (t && t.id) delOrderSet.set(String(t.id), t.deletedAt || new Date().toISOString());
+    if (t && t.id) delOrderSet.set(String(t.id).toLowerCase(), t.deletedAt || new Date().toISOString());
   });
   const finalOrders = [...mergedOrdersMap.values()].filter(o => {
     const delAt = delOrderSet.get(o.id);
@@ -736,23 +784,33 @@ async function initData() {
   initAutoSyncEngine();
 }
 
+let saveFailedShown = false;
 async function persist(skipLiveSync) {
   state.schemaVersion = CURRENT_SCHEMA_VERSION;
+  let saved = false;
   try {
     const db = await openIDB();
     await idbPut(db, "appState", state);
+    saved = true;
   } catch(e) {}
-  // 双重冗余保护：同时在 localStorage 保存一份轻量级账目镜像（不含超大图时完整写入，超容量时保留全部订单与客户）
+  // 双重冗余保护：同时在 localStorage 保存一份轻量级账目镜像（超容量时去掉图片，保留全部订单与客户）
   try {
     localStorage.setItem(LEGACY_KEYS[0], JSON.stringify(state));
+    saved = true;
   } catch(quotaErr) {
     try {
       const liteMirror = Object.assign({}, state, {
         goods: (state.goods || []).map(g => Object.assign({}, g, { imageBase64: null }))
       });
       localStorage.setItem(LEGACY_KEYS[0], JSON.stringify(liteMirror));
+      saved = true;
     } catch(_) {}
   }
+  if (!saved && !saveFailedShown) {
+    saveFailedShown = true;
+    alert("没有保存成功，请先导出备份。");
+  }
+  if (saved) saveFailedShown = false;
   if (!skipLiveSync) {
     scheduleLiveSyncBroadcast();
   }
@@ -766,6 +824,11 @@ function uuid() {
 
 function esc(s) {
   return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+// 用于 onclick 内的字符串参数：先按 JS 转义，再按 HTML 转义
+function ejs(s) {
+  return esc(String(s||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'").replace(/\r?\n/g," "));
 }
 
 function money(v) {
@@ -881,7 +944,7 @@ function orderTotals(o) {
 function goodPhotoHTML(goodName, size=46) {
   const g = state.goods.find(x => (x.name||"").toLowerCase() === (goodName||"").toLowerCase());
   if (g && g.imageBase64) {
-    return `<img src="data:image/jpeg;base64,${g.imageBase64}" class="thumb" style="width:${size}px;height:${size}px;" onclick="event.stopPropagation();zoomPhoto('${esc(g.name)}')">`;
+    return `<img src="data:image/jpeg;base64,${g.imageBase64}" class="thumb" style="width:${size}px;height:${size}px;" onclick="event.stopPropagation();zoomPhoto('${ejs(g.name)}')">`;
   }
   return `<div class="thumb" style="width:${size}px;height:${size}px;">${icon("shirt")}</div>`;
 }
@@ -905,7 +968,7 @@ window.addEventListener("focusout", () => {
   setTimeout(() => {
     if (!["INPUT","TEXTAREA","SELECT"].includes((document.activeElement||{}).tagName)) {
       document.body.classList.remove("kb");
-      document.getElementById("fabBtn").style.display = (currentTab === "orders" && !navView) ? "flex" : "none";
+      document.getElementById("fabBtn").style.display = (currentTab === "orders" && !navView && state.orders.length > 0) ? "flex" : "none";
     }
   }, 120);
 });
@@ -913,62 +976,75 @@ window.addEventListener("focusout", () => {
 function switchTab(tab) {
   currentTab = tab;
   navView = null;
+  navStack = [];
   searchQuery = "";
   document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-  document.getElementById("fabBtn").style.display = (tab === "orders") ? "flex" : "none";
   render();
+  scrollToTop();
 }
 
 function pushNav(viewObj) {
+  navStack.push({ view: navView, top: document.getElementById("mainScroll").scrollTop });
   navView = viewObj;
-  document.getElementById("fabBtn").style.display = "none";
-  scrollToTop();
+  clientOrderFilter = "all";
   render();
+  scrollToTop();
 }
 
+function openSync() {
+  if (navView && navView.type === "sync") return;
+  switchTab("settings");
+  pushNav({ type: "sync" });
+}
+
+// 逐级返回，并回到离开时的位置
 function popNav() {
-  navView = null;
-  document.getElementById("fabBtn").style.display = (currentTab === "orders") ? "flex" : "none";
+  const prev = navStack.pop() || { view: null, top: 0 };
+  navView = prev.view;
   render();
+  document.getElementById("mainScroll").scrollTop = prev.top;
 }
 
 function render() {
   updateSyncHeaderIndicators();
   renderGlobalApprovalBar();
-  const titles = { orders:"订单", catalog:"款式", analytics:"统计", sync:"同步", settings:"设置" };
+  const titles = { orders:"订单", clients:"客户", goods:"款式", analytics:"统计", settings:"设置" };
+  const subTitles = { orderDetail:"订单", clientDetail:"客户", goodDetail:"款式", sync:"同步" };
+  document.getElementById("pageTitle").textContent = navView ? (navView.title || subTitles[navView.type] || "详情") : titles[currentTab];
+  document.getElementById("backBtn").style.display = navView ? "inline-flex" : "none";
+  document.getElementById("fabBtn").style.display = (currentTab === "orders" && !navView && state.orders.length > 0 && !document.body.classList.contains("kb")) ? "flex" : "none";
+
   const topBtn = document.getElementById("topActionBtn");
-  topBtn.style.display = "inline-flex";
-  topBtn.className = "btn " + (navView ? "btn-ghost" : "btn-primary");
-  if (navView) {
-    const subTitles = { orderDetail:"订单详情", clientDetail:"客户", goodDetail:"款式", metricDrill: navView.title || "明细" };
-    document.getElementById("pageTitle").textContent = subTitles[navView.type] || "详情";
-    topBtn.textContent = "返回";
-    topBtn.onclick = popNav;
-  } else {
-    document.getElementById("pageTitle").textContent = titles[currentTab];
-    if (currentTab === "catalog") {
-      topBtn.textContent = catalogSubTab === "goods" ? "新增款式" : "新增客户";
-      topBtn.onclick = () => catalogSubTab === "goods" ? openGoodModal() : openClientModal();
-    } else if (currentTab === "sync" && state.syncConfig && state.syncConfig.role !== "none") {
-      topBtn.textContent = "重连";
-      topBtn.onclick = () => reconnectSyncNow();
-    } else {
-      topBtn.style.display = "none";
-    }
+  let action = null;
+  if (navView && navView.type === "clientDetail") {
+    const cp = state.clients.find(x => x.name.toLowerCase() === navView.name.toLowerCase());
+    action = ["编辑", () => openClientModal(cp ? cp.id : "", navView.name)];
+  } else if (navView && navView.type === "goodDetail") {
+    const g = state.goods.find(x => x.name.toLowerCase() === navView.name.toLowerCase());
+    action = ["编辑", () => openGoodModal(g ? g.id : "", navView.name)];
+  } else if (navView && navView.type === "sync" && state.syncConfig && state.syncConfig.role !== "none") {
+    action = ["重连", () => reconnectSyncNow()];
+  } else if (!navView && currentTab === "goods") {
+    action = ["新增", () => openGoodModal()];
+  } else if (!navView && currentTab === "clients") {
+    action = ["新增", () => openClientModal()];
   }
+  topBtn.style.display = action ? "inline-flex" : "none";
+  topBtn.className = "btn " + (navView ? "btn-ghost" : "btn-primary");
+  if (action) { topBtn.textContent = action[0]; topBtn.onclick = action[1]; }
 
   const root = document.getElementById("appRoot");
   const activeEl = document.activeElement;
-  if (!navView && activeEl && root && root.contains(activeEl) && ["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName)) {
-    if (activeEl.id === "ordersSearchInput" && currentTab === "orders") {
+  if (activeEl && root && root.contains(activeEl) && ["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName)) {
+    if (activeEl.id === "ordersSearchInput" && currentTab === "orders" && !navView) {
       refreshOrdersPartialDOM();
       return;
     }
-    if (activeEl.id === "catalogSearchInput" && currentTab === "catalog") {
+    if (activeEl.id === "catalogSearchInput" && !navView) {
       refreshCatalogPartialDOM();
       return;
     }
-    if ((activeEl.id === "syncDevNameInput" || activeEl.id === "guestPinInput") && currentTab === "sync") {
+    if ((activeEl.id === "syncDevNameInput" || activeEl.id === "guestPinInput") && navView && navView.type === "sync") {
       const stEl = document.getElementById("syncRuntimeStatusLabel");
       if (stEl) stEl.textContent = syncRuntimeStatus;
       return;
@@ -979,14 +1055,14 @@ function render() {
     if (navView.type === "orderDetail") root.innerHTML = renderOrderDetailView(navView.id);
     else if (navView.type === "clientDetail") root.innerHTML = renderClientDetailView(navView.name);
     else if (navView.type === "goodDetail") root.innerHTML = renderGoodDetailView(navView.name);
+    else if (navView.type === "sync") root.innerHTML = renderSyncTab();
     else if (navView.type === "metricDrill") root.innerHTML = renderMetricDrillView(navView.metric);
     return;
   }
 
   if (currentTab === "orders") root.innerHTML = renderOrdersTab();
-  else if (currentTab === "catalog") root.innerHTML = renderCatalogTab();
+  else if (currentTab === "clients" || currentTab === "goods") root.innerHTML = renderCatalogTab();
   else if (currentTab === "analytics") root.innerHTML = renderAnalyticsTab();
-  else if (currentTab === "sync") root.innerHTML = renderSyncTab();
   else root.innerHTML = renderSettingsTab();
 }
 
@@ -1002,78 +1078,94 @@ function renderInstallGuideBanner() {
   </div>`;
 }
 
+function orderRowHTML(o) {
+  const t = orderTotals(o);
+  const items = o.items || [];
+  const seen = new Set();
+  const photos = items.filter(i => {
+    const k = (i.goodName||"").toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return state.goods.some(g => g.imageBase64 && g.name.toLowerCase() === k);
+  }).slice(0, 4);
+  return `<div class="card clickable" onclick="pushNav({type:'orderDetail', id:'${o.id}'})">
+    <div class="row">
+      <strong class="ellipsis" style="font-size:16px;font-weight:600;">${esc(o.clientName)}</strong>
+      <strong style="font-size:17px;font-variant-numeric:tabular-nums;">${money(t.total)}</strong>
+    </div>
+    <div class="meta ellipsis" style="margin-top:4px;">${esc(items.map(i => `${i.goodName} ${i.boxCount}箱`).join("、"))}</div>
+    ${photos.length ? `<div class="row" style="justify-content:flex-start;margin-top:8px;">${photos.map(i => goodPhotoHTML(i.goodName, 38)).join("")}</div>` : ''}
+    ${o.note ? `<div class="meta ellipsis" style="margin-top:4px;">${esc(o.note)}</div>` : ''}
+    <div class="row" style="margin-top:9px;font-size:14px;">
+      ${t.unpaidCents > 0
+        ? `<span class="owed">未付 ${money(t.unpaid)}</span><button class="pay-btn" onclick="event.stopPropagation();openPaymentModal('${o.id}')">收款</button>`
+        : `<span style="color:var(--green);">已结清</span>`}
+    </div>
+  </div>`;
+}
+
 function buildOrdersKpiAndListHTML() {
-  const filtered = state.orders.filter(o => {
-    if (!inDatePreset(o.createdAt, datePreset)) return false;
-    if (statusFilter === "unpaidOnly" && o.paymentStatusRaw === "paid") return false;
-    if (statusFilter === "paid" && o.paymentStatusRaw !== "paid") return false;
-    if (statusFilter === "partial" && o.paymentStatusRaw !== "partial") return false;
-    if (statusFilter === "unpaid" && o.paymentStatusRaw !== "unpaid") return false;
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      const inC = (o.clientName||"").toLowerCase().includes(q);
-      const inG = (o.items||[]).some(i => (i.goodName||"").toLowerCase().includes(q));
-      const inN = (o.orderNumber||"").toLowerCase().includes(q);
-      if (!inC && !inG && !inN && !(o.note||"").toLowerCase().includes(q)) return false;
-    }
-    return true;
-  }).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+  const q = searchQuery.trim().toLowerCase();
+  // 汇总只受日期与搜索影响，切换状态时金额不变
+  const scoped = state.orders.filter(o => inDatePreset(o.createdAt, datePreset) && (!q
+    || (o.clientName||"").toLowerCase().includes(q)
+    || (o.items||[]).some(i => (i.goodName||"").toLowerCase().includes(q))
+    || (o.orderNumber||"").toLowerCase().includes(q)
+    || (o.note||"").toLowerCase().includes(q)));
+  const shown = scoped.filter(o => statusFilter === "all"
+    || (statusFilter === "unpaidOnly" ? orderTotals(o).unpaidCents > 0 : o.paymentStatusRaw === statusFilter)
+  ).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-  let sumRev=0, sumUnpaid=0, sumBoxes=0, sumPieces=0, unpaidCnt=0;
-  filtered.forEach(o => {
+  let rev = 0, unpaid = 0, boxes = 0, due = 0;
+  scoped.forEach(o => {
     const t = orderTotals(o);
-    sumRev+=t.total; sumUnpaid+=t.unpaid; sumBoxes+=t.boxes; sumPieces+=t.pieces;
-    if (o.paymentStatusRaw !== "paid") unpaidCnt++;
+    rev += t.totalCents; unpaid += t.unpaidCents; boxes += t.boxes;
+    if (t.unpaidCents > 0) due++;
   });
-
-  const hasDebt = sumUnpaid > 0.001;
   const kpiHTML = `
-    <div class="grid-pair" style="margin-bottom:14px;">
-      <div class="card clickable" style="margin:0;" onclick="statusFilter='all';render()">
-        <div class="kpi-top">订单总额</div>
-        <div class="kpi-val">${money(sumRev)}</div>
-        <div class="kpi-sub">${filtered.length} 单 · ${sumBoxes} 箱</div>
-      </div>
-      <div class="card clickable" style="margin:0;${statusFilter==='unpaidOnly'?'border-color:var(--red);':''}" onclick="statusFilter=(statusFilter==='unpaidOnly'?'all':'unpaidOnly');render()">
-        <div class="kpi-top">待收欠款</div>
-        <div class="kpi-val" style="color:${hasDebt?'var(--red)':'var(--green)'}">${money(sumUnpaid)}</div>
-        <div class="kpi-sub">${hasDebt ? unpaidCnt+' 单未结清' : '已全部结清'}</div>
-      </div>
+    <div class="card hero">
+      <button onclick="statusFilter=(statusFilter==='unpaidOnly'?'all':'unpaidOnly');render()">
+        <div class="kpi-top">待收</div>
+        <div class="kpi-val" style="color:${unpaid > 0 ? 'var(--red)' : 'var(--green)'}">${money(unpaid / 100)}</div>
+        <div class="kpi-sub">${due} 单</div>
+      </button>
+      <button onclick="statusFilter='all';render()">
+        <div class="kpi-top">销售额</div>
+        <div class="kpi-val">${money(rev / 100)}</div>
+        <div class="kpi-sub">${scoped.length} 单 · ${boxes} 箱</div>
+      </button>
     </div>`;
 
-  let listHTML = "";
-  if (filtered.length === 0) {
-    listHTML = `<div class="empty">没有匹配的订单</div>`;
-  } else {
-    filtered.forEach(o => {
-      const t = orderTotals(o);
-      const summary = (o.items||[]).map(i => `${i.goodName} ${i.boxCount}箱`).join("、");
-      const firstItemName = ((o.items||[])[0]||{}).goodName || "";
-      listHTML += `<div class="card clickable" onclick="pushNav({type:'orderDetail', id:'${o.id}'})">
-        <div class="row" style="gap:12px;">
-          ${goodPhotoHTML(firstItemName, 44)}
-          <div style="flex:1;min-width:0;">
-            <div class="row">
-              <strong class="ellipsis" style="font-size:16px;font-weight:600;">${esc(o.clientName)}</strong>
-              <strong style="font-size:17px;font-variant-numeric:tabular-nums;">${money(t.total)}</strong>
-            </div>
-            <div class="meta ellipsis" style="margin-top:3px;">${esc(summary)}</div>
-          </div>
-        </div>
-        <div class="row" style="margin-top:12px;min-height:30px;">
-          <div class="row" style="justify-content:flex-start;">
-            ${statusBadge(o.paymentStatusRaw)}
-            ${o.paymentStatusRaw==='partial' ? `<span style="font-size:12.5px;color:var(--red);font-weight:600;">欠 ${money(t.unpaid)}</span>` : ''}
-          </div>
-          <div class="row" style="gap:10px;">
-            <span class="meta">${fmtShort(o.createdAt)}</span>
-            ${o.paymentStatusRaw!=='paid' ? `<button class="btn btn-ghost" style="padding:6px 13px;font-size:13px;border-radius:99px;color:var(--green);" onclick="event.stopPropagation();settleOrder('${o.id}')">结清</button>` : ''}
-          </div>
-        </div>
-      </div>`;
-    });
-  }
+  if (!shown.length) return { kpiHTML, listHTML: `<div class="empty">没有匹配的订单</div>` };
+  const days = new Map();
+  shown.forEach(o => {
+    const k = fmtDate(o.createdAt).slice(0, 10);
+    if (!days.has(k)) days.set(k, []);
+    days.get(k).push(o);
+  });
+  const listHTML = [...days.entries()].map(([k, list]) =>
+    `<div class="day-head"><span>${dayTitle(k)}</span><span>${money(list.reduce((s, o) => s + orderTotals(o).totalCents, 0) / 100)}</span></div>${list.map(orderRowHTML).join("")}`
+  ).join("");
   return { kpiHTML, listHTML };
+}
+
+function dayTitle(key) {
+  const now = new Date();
+  const d = new Date(key + "T00:00:00");
+  const diff = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - d) / 86400000);
+  const md = `${d.getMonth() + 1}月${d.getDate()}日`;
+  if (diff === 0) return "今天 · " + md;
+  if (diff === 1) return "昨天 · " + md;
+  return (d.getFullYear() === now.getFullYear() ? "" : d.getFullYear() + "年") + md + " 周" + "日一二三四五六"[d.getDay()];
+}
+
+function searchBarHTML(id, placeholder, handler, clear, extra) {
+  return `<div class="search-wrap">
+    <div class="search-field">
+      <input id="${id}" type="search" enterkeyhint="search" autocomplete="off" placeholder="${placeholder}" value="${esc(searchQuery)}" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;${handler}(this)" oninput="${handler}(this)">
+      <button id="${id.replace("Input", "ClearBtn")}" aria-label="清除搜索" style="display:${searchQuery ? 'inline-flex' : 'none'};" onclick="${clear}()">${icon("x")}</button>
+    </div>${extra || ''}
+  </div>`;
 }
 
 function onOrdersSearchInput(el) {
@@ -1108,24 +1200,26 @@ function renderOrdersTab() {
     return html + `<div class="empty" style="padding-top:72px;">
       <div style="font-size:18px;font-weight:600;color:var(--text);margin-bottom:22px;">还没有订单</div>
       <div style="display:flex;flex-direction:column;gap:10px;max-width:220px;margin:0 auto;">
-        <button class="btn btn-primary" onclick="openOrderModal()">新建订单</button>
+        <button class="btn btn-primary" onclick="openOrderModal()">开第一单</button>
         <button class="btn btn-ghost" onclick="loadSample()">加载示例</button>
       </div>
     </div>`;
   }
 
   const parts = buildOrdersKpiAndListHTML();
+  const extraStatus = statusFilter === "partial" || statusFilter === "unpaid";
+  const active = datePreset !== "all" || extraStatus;
   html += `
     <div id="ordersKpiZone">${parts.kpiHTML}</div>
-
-    <div class="search-wrap">
-      <input id="ordersSearchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜索客户、款号、备注" value="${esc(searchQuery)}" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;onOrdersSearchInput(this)" oninput="onOrdersSearchInput(this)">
-      <button id="ordersSearchClearBtn" class="btn btn-ghost" style="white-space:nowrap;padding:9px 12px;display:${searchQuery?'inline-flex':'none'};" onclick="clearOrdersSearch()">取消</button>
-    </div>
-
-    ${dateFilterHTML()}
+    ${searchBarHTML("ordersSearchInput", "搜索客户、款号、备注", "onOrdersSearchInput", "clearOrdersSearch",
+      `<button class="filter-btn ${active ? 'on' : ''}" aria-label="筛选" aria-expanded="${filterOpen}" onclick="filterOpen=!filterOpen;render()">${icon("filter")}</button>`)}
+    ${filterOpen || active ? `${dateFilterHTML()}
+    <div class="chips">${[['partial','部分付款'],['unpaid','未付']].map(([k,v]) =>
+      `<button class="chip ${statusFilter===k?'active':''}" onclick="statusFilter=(statusFilter==='${k}'?'all':'${k}');render()">${v}</button>`).join("")}
+      ${active ? `<button class="chip" style="color:var(--blue);" onclick="datePreset='all';statusFilter='all';filterOpen=false;render()">清除筛选</button>` : ''}
+    </div>` : ''}
     <div class="seg">
-      ${[['all','全部'],['unpaidOnly','待收'],['paid','已结清'],['partial','部分付'],['unpaid','未结清']].map(([k,v]) =>
+      ${[['all','全部'],['unpaidOnly','待收'],['paid','已结清']].map(([k,v]) =>
         `<button class="${statusFilter===k?'active':''}" onclick="statusFilter='${k}';render()">${v}</button>`
       ).join("")}
     </div>
@@ -1136,36 +1230,36 @@ function renderOrdersTab() {
 // ==================== 订单详情页（支持点击客户穿透、点击任意童装款式穿透） ====================
 function renderOrderDetailView(orderId) {
   const o = state.orders.find(x => x.id === orderId);
-  if (!o) return `<div class="empty">订单不存在</div>`;
+  if (!o) return `<div class="empty">订单已删除</div>`;
   const t = orderTotals(o);
-
+  const due = t.unpaidCents > 0;
   return `
     <div class="card">
-      <div class="row">
-        <div class="clickable row" style="justify-content:flex-start;gap:4px;min-width:0;" onclick="pushNav({type:'clientDetail', name:'${esc(o.clientName)}'})">
-          <strong style="font-size:18px;font-weight:600;">${esc(o.clientName)}</strong>
-          <span style="color:var(--sub);display:inline-flex;">${icon("chev")}</span>
-        </div>
-        ${statusBadge(o.paymentStatusRaw, `style="cursor:pointer;white-space:nowrap;" onclick="toggleOrderPaidStatus('${o.id}')"`)}
+      <div class="row clickable" onclick="pushNav({type:'clientDetail', name:'${ejs(o.clientName)}'})">
+        <strong class="ellipsis" style="font-size:17px;font-weight:600;">${esc(o.clientName)}</strong>
+        <span style="color:var(--sub);display:inline-flex;">${icon("chev")}</span>
       </div>
-      <div style="font-size:34px;font-weight:700;letter-spacing:-0.8px;margin-top:14px;font-variant-numeric:tabular-nums;">${money(t.total)}</div>
-      <div class="meta" style="margin-top:4px;">${qtyText(t.boxes, t.pieces)}</div>
-      ${t.unpaidCents > 0 ? `
-        <div class="row" style="border-top:1px solid var(--border);padding-top:14px;margin-top:14px;font-size:14px;font-weight:600;">
-          <span style="color:var(--green);">已付 ${money(t.paid)}</span>
-          <span style="color:var(--red);">未付 ${money(t.unpaid)}</span>
-        </div>
-        <div class="row" style="margin-top:14px;">
-          <button class="btn btn-ghost" style="flex:1;" onclick="openPaymentModal('${o.id}')">部分收款</button>
-          <button class="btn btn-green" style="flex:1;" onclick="settleOrder('${o.id}')">结清</button>
-        </div>
-      ` : ''}
+      <div class="row" style="border-top:1px solid var(--border);margin-top:14px;padding-top:14px;">
+        <div style="font-size:34px;font-weight:700;letter-spacing:-0.8px;font-variant-numeric:tabular-nums;">${money(t.total)}</div>
+        ${statusBadge(o.paymentStatusRaw)}
+      </div>
+      ${due ? `<div class="row" style="margin-top:6px;font-size:14px;">
+        <span class="meta" style="font-size:14px;">已收 ${money(t.paid)}</span>
+        <span class="owed">未付 ${money(t.unpaid)}</span>
+      </div>` : ''}
+      <div class="meta" style="margin-top:8px;">${fmtDate(o.createdAt)} · ${qtyText(t.boxes, t.pieces)}</div>
+    </div>
+
+    <div class="actions">
+      <button class="${due ? 'main' : ''}" onclick="openPaymentModal('${o.id}')">${icon("cash")}${due ? '收款' : '改收款'}</button>
+      <button onclick="openOrderModal('${o.id}')">${icon("edit")}编辑</button>
+      <button onclick="duplicateOrder('${o.id}')">${icon("copy")}再来一单</button>
     </div>
 
     <div class="card list">
       ${(o.items||[]).map(it => {
         const c = itemCalc(it);
-        return `<div class="row clickable" style="padding:13px 0;gap:12px;" onclick="pushNav({type:'goodDetail', name:'${esc(it.goodName)}'})">
+        return `<div class="row clickable" style="padding:13px 0;gap:12px;" onclick="pushNav({type:'goodDetail', name:'${ejs(it.goodName)}'})">
           ${goodPhotoHTML(it.goodName, 46)}
           <div style="flex:1;min-width:0;">
             <div class="ellipsis" style="font-size:15px;font-weight:600;">${esc(it.goodName)}</div>
@@ -1176,82 +1270,65 @@ function renderOrderDetailView(orderId) {
       }).join("")}
     </div>
 
-    <div class="card list">
-      <div class="list-row static"><span class="meta">单号</span><span style="font-size:14px;">${esc(o.orderNumber)}</span></div>
-      <div class="list-row static"><span class="meta">时间</span><span style="font-size:14px;">${fmtDate(o.createdAt)}</span></div>
-      ${o.note ? `<div class="list-row static"><span class="meta" style="flex-shrink:0;">备注</span><span style="font-size:14px;text-align:right;">${esc(o.note)}</span></div>` : ''}
-    </div>
+    ${o.note ? `<div class="sect">备注</div><div class="card">${esc(o.note)}</div>` : ''}
 
     <div class="card list">
-      <button class="list-row" onclick="openOrderModal('${o.id}')">编辑订单${icon("chev")}</button>
-      ${t.unpaidCents > 0 ? '' : `<button class="list-row" onclick="openPaymentModal('${o.id}')">修改收款${icon("chev")}</button>`}
-      <button class="list-row" onclick="duplicateOrder('${o.id}')">再来一单${icon("chev")}</button>
       <button class="list-row" onclick="copyOrderText('${o.id}')">复制明细${icon("chev")}</button>
       <button class="list-row" style="color:var(--red);" onclick="deleteOrder('${o.id}')">删除订单</button>
-    </div>`;
+    </div>
+    <div class="meta" style="text-align:center;">单号 ${esc(o.orderNumber)}</div>`;
 }
 
 // ==================== 2. 款式价目与客户档案（支持灵活改名、编辑、删除与中文拼音搜索） ====================
 function buildCatalogListHTML(analytics) {
   const data = analytics || computeAnalytics(state.orders);
-  let html = "";
-  if (catalogSubTab === "goods") {
-    const list = state.goods.filter(g => !searchQuery || (g.name||"").toLowerCase().includes(searchQuery.toLowerCase()) || (g.category||"").toLowerCase().includes(searchQuery.toLowerCase()));
-    if (list.length === 0) {
-      html += `<div class="empty">${searchQuery ? '没有匹配的款式' : '还没有款式'}</div>`;
-    } else {
-      list.forEach(g => {
-        const st = data.goods.find(x => x.name.toLowerCase() === g.name.toLowerCase());
-        html += `<div class="card row clickable" style="gap:12px;" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
-          ${goodPhotoHTML(g.name, 56)}
-          <div style="flex:1;min-width:0;">
-            <div class="ellipsis" style="font-size:16px;font-weight:600;">${esc(g.name)}</div>
-            <div style="font-size:14px;margin-top:3px;">${money(g.defaultPrice)} <span class="meta">· ${g.defaultPiecesPerBox} 件/箱</span></div>
-            ${st ? `<div class="meta" style="margin-top:2px;">已售 ${st.boxes} 箱</div>` : ''}
-          </div>
-          <button class="icon-btn" aria-label="编辑" onclick="event.stopPropagation();openGoodModal('${g.id}')">${icon("edit")}</button>
-        </div>`;
-      });
-    }
-  } else {
-    // 合并「已存客户档案」与「订单中出现过的客户」，确保每位客户都能灵活编辑或删除
-    const allNamesMap = new Map();
-    state.clients.forEach(cp => allNamesMap.set(cp.name.toLowerCase(), { profile: cp, stats: null }));
-    data.clients.forEach(st => {
-      const k = st.name.toLowerCase();
-      if (allNamesMap.has(k)) allNamesMap.get(k).stats = st;
-      else allNamesMap.set(k, { profile: null, stats: st });
-    });
-    const mergedClients = [...allNamesMap.values()].filter(entry => {
-      const nm = entry.profile ? entry.profile.name : entry.stats.name;
-      const ph = entry.profile ? (entry.profile.phone || "") : "";
-      const nt = entry.profile ? (entry.profile.note || "") : "";
-      if (!searchQuery) return true;
-      const q = searchQuery.toLowerCase();
-      return nm.toLowerCase().includes(q) || ph.toLowerCase().includes(q) || nt.toLowerCase().includes(q);
-    }).sort((a, b) => ((b.stats ? b.stats.spentCents : 0) - (a.stats ? a.stats.spentCents : 0)));
-
-    if (mergedClients.length === 0) {
-      html += `<div class="empty">${searchQuery ? '没有匹配的客户' : '还没有客户'}</div>`;
-    } else {
-      mergedClients.forEach(entry => {
-        const nm = entry.profile ? entry.profile.name : entry.stats.name;
-        const c = entry.stats;
-        const cp = entry.profile;
-        html += `<div class="card row clickable" onclick="pushNav({type:'clientDetail', name:'${esc(nm)}'})">
-          <div style="flex:1;min-width:0;">
-            <div class="ellipsis" style="font-size:16px;font-weight:600;">${esc(nm)}</div>
-            <div class="meta" style="margin-top:4px;">${c
-              ? `${money(c.spent)} · ${c.orders} 单${c.unpaidCents>0 ? ` · <span style="color:var(--red);font-weight:600;">欠 ${money(c.unpaid)}</span>` : ''}`
-              : (cp && (cp.phone || cp.note) ? esc(cp.phone || cp.note) : '暂无订单')}</div>
-          </div>
-          <button class="icon-btn" aria-label="编辑" onclick="event.stopPropagation();openClientModal('${cp ? cp.id : ''}', '${esc(nm)}')">${icon("edit")}</button>
-          <button class="icon-btn" aria-label="开单" style="color:var(--blue);" onclick="event.stopPropagation();openOrderModal(null, '${esc(nm)}')">${icon("plus")}</button>
-        </div>`;
-      });
-    }
+  const q = searchQuery.trim().toLowerCase();
+  if (currentTab === "goods") {
+    const stats = new Map(data.goods.map(g => [g.name.toLowerCase(), g]));
+    const list = state.goods
+      .filter(g => (!goodCategory || g.category === goodCategory) && (!q || (g.name||"").toLowerCase().includes(q) || (g.category||"").toLowerCase().includes(q)))
+      .sort((a, b) => a.name.localeCompare(b.name, "zh-CN", { numeric: true }));
+    if (!list.length) return `<div class="empty">${q ? '没有匹配的款式' : '还没有款式'}</div>`;
+    return `<div class="card list">${list.map(g => {
+      const st = stats.get(g.name.toLowerCase());
+      return `<div class="row clickable" style="padding:12px 0;gap:12px;" onclick="pushNav({type:'goodDetail', name:'${ejs(g.name)}'})">
+        ${goodPhotoHTML(g.name, 50)}
+        <div style="flex:1;min-width:0;">
+          <div class="ellipsis" style="font-size:16px;font-weight:600;">${esc(g.name)}</div>
+          <div class="meta" style="margin-top:3px;">${g.defaultPiecesPerBox} 件/箱${st ? ` · 已售 ${st.boxes} 箱` : ''}</div>
+        </div>
+        <strong style="font-weight:600;font-variant-numeric:tabular-nums;">${money(g.defaultPrice)}</strong>
+      </div>`;
+    }).join("")}</div>`;
   }
-  return html;
+
+  // 合并「已存客户档案」与「订单中出现过的客户」，确保每位客户都能编辑或删除
+  const all = new Map();
+  state.clients.forEach(cp => all.set(cp.name.toLowerCase(), { name: cp.name, profile: cp, stats: null }));
+  data.clients.forEach(st => {
+    const k = st.name.toLowerCase();
+    if (all.has(k)) all.get(k).stats = st;
+    else all.set(k, { name: st.name, profile: null, stats: st });
+  });
+  const list = [...all.values()].filter(e => {
+    if (clientFilter === "owed" && !(e.stats && e.stats.unpaidCents > 0)) return false;
+    const cp = e.profile || {};
+    return !q || [e.name, cp.phone, cp.note].some(v => (v||"").toLowerCase().includes(q));
+  }).sort((a, b) => String((b.stats||{}).lastDate||"").localeCompare(String((a.stats||{}).lastDate||"")) || a.name.localeCompare(b.name, "zh-CN"));
+  if (!list.length) return `<div class="empty">${q ? '没有匹配的客户' : (clientFilter === "owed" ? '没有欠款' : '还没有客户')}</div>`;
+  const owed = list.reduce((s, e) => s + (e.stats ? e.stats.unpaidCents : 0), 0);
+  return `<div class="day-head"><span>${list.length} 位</span>${owed > 0 ? `<span>共欠 ${money(owed / 100)}</span>` : ''}</div>
+    <div class="card list">${list.map(e => {
+      const c = e.stats, cp = e.profile || {};
+      return `<div class="row clickable" style="padding:12px 0;gap:12px;" onclick="pushNav({type:'clientDetail', name:'${ejs(e.name)}'})">
+        <div class="avatar">${esc([...e.name][0] || "")}</div>
+        <div style="flex:1;min-width:0;">
+          <div class="ellipsis" style="font-size:16px;font-weight:600;">${esc(e.name)}</div>
+          <div class="meta" style="margin-top:3px;">${c ? `${c.orders} 单 · ${money(c.spent)}` : esc(cp.phone || cp.note || '暂无订单')}</div>
+        </div>
+        ${c && c.unpaidCents > 0 ? `<span class="owed">欠 ${money(c.unpaid)}</span>` : ''}
+      </div>`;
+    }).join("")}</div>`;
 }
 
 function onCatalogSearchInput(el) {
@@ -1277,17 +1354,18 @@ function clearCatalogSearch() {
 }
 
 function renderCatalogTab() {
-  const analytics = computeAnalytics(state.orders);
+  const goods = currentTab === "goods";
+  const cats = goods ? [...new Set(state.goods.map(g => g.category).filter(Boolean))].sort((a,b) => a.localeCompare(b, "zh-CN")) : [];
+  if (goodCategory && !cats.includes(goodCategory) && goods) goodCategory = "";
   return `
-    <div class="seg">
-      <button class="${catalogSubTab==='goods'?'active':''}" onclick="catalogSubTab='goods';render()">款式</button>
-      <button class="${catalogSubTab==='clients'?'active':''}" onclick="catalogSubTab='clients';render()">客户</button>
-    </div>
-    <div class="search-wrap">
-      <input id="catalogSearchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="搜索${catalogSubTab==='goods'?'款式':'客户'}" value="${esc(searchQuery)}" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;onCatalogSearchInput(this)" oninput="onCatalogSearchInput(this)">
-      <button id="catalogSearchClearBtn" class="btn btn-ghost" style="white-space:nowrap;padding:9px 12px;display:${searchQuery?'inline-flex':'none'};" onclick="clearCatalogSearch()">取消</button>
-    </div>
-    <div id="catalogListZone">${buildCatalogListHTML(analytics)}</div>`;
+    ${searchBarHTML("catalogSearchInput", goods ? "搜索款式" : "搜索姓名、电话", "onCatalogSearchInput", "clearCatalogSearch")}
+    ${goods ? (cats.length ? `<div class="chips"><button class="chip ${goodCategory ? '' : 'active'}" onclick="goodCategory='';render()">全部</button>${cats.map(c =>
+      `<button class="chip ${goodCategory===c?'active':''}" onclick="goodCategory='${ejs(c)}';render()">${esc(c)}</button>`).join("")}</div>` : '')
+    : `<div class="seg">
+      <button class="${clientFilter==='all'?'active':''}" onclick="clientFilter='all';render()">全部</button>
+      <button class="${clientFilter==='owed'?'active':''}" onclick="clientFilter='owed';render()">有欠款</button>
+    </div>`}
+    <div id="catalogListZone">${buildCatalogListHTML()}</div>`;
 }
 
 // ==================== 3. 完整可视化图表与精确统计分析（整数分零误差 + SVG 交互图表） ====================
@@ -1542,7 +1620,7 @@ function renderTopClientsChartCard(data) {
         const totalW = Math.max((c.spentCents / maxSpent) * 100, 4);
         const paidShare = c.spentCents > 0 ? (c.paidCents / c.spentCents) * 100 : 100;
         return `
-          <div class="hbar-row clickable" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
+          <div class="hbar-row clickable" onclick="pushNav({type:'clientDetail', name:'${ejs(c.name)}'})">
             <div class="row" style="font-size:13px;margin-bottom:5px;">
               <strong class="ellipsis">${esc(c.name)}</strong>
               <span>
@@ -1580,7 +1658,7 @@ function renderTopModelsChartCard(data) {
           ? (data.totalBoxes > 0 ? (g.boxes / data.totalBoxes * 100) : 0)
           : (data.totalRevCents > 0 ? (g.revCents / data.totalRevCents * 100) : 0);
         return `
-          <div class="hbar-row clickable" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
+          <div class="hbar-row clickable" onclick="pushNav({type:'goodDetail', name:'${ejs(g.name)}'})">
             <div class="row" style="margin-bottom:6px;">
               <div class="row" style="justify-content:flex-start;gap:8px;min-width:0;">
                 ${goodPhotoHTML(g.name, 34)}
@@ -1673,7 +1751,7 @@ function renderAnalyticsTab() {
     });
     sortedClients.forEach((c, idx) => {
       const paidPct = c.spentCents > 0 ? (c.paidCents / c.spentCents * 100) : 100;
-      html += `<div class="card clickable" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
+      html += `<div class="card clickable" onclick="pushNav({type:'clientDetail', name:'${ejs(c.name)}'})">
         <div class="row">
           <strong class="ellipsis" style="font-size:16px;font-weight:600;">${esc(c.name)}</strong>
           <strong style="font-size:16px;font-variant-numeric:tabular-nums;">${money(c.spent)}</strong>
@@ -1703,7 +1781,7 @@ function renderAnalyticsTab() {
     });
     sortedGoods.forEach((g, idx) => {
       const pct = data.totalRevCents > 0 ? (g.revCents / data.totalRevCents * 100) : 0;
-      html += `<div class="card clickable" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
+      html += `<div class="card clickable" onclick="pushNav({type:'goodDetail', name:'${ejs(g.name)}'})">
         <div class="row" style="gap:12px;">
           ${goodPhotoHTML(g.name, 46)}
           <div style="flex:1;min-width:0;">
@@ -1736,7 +1814,7 @@ function renderMetricDrillView(metric) {
         <strong style="font-variant-numeric:tabular-nums;">${money(t.total)}</strong>
         <div style="font-size:12.5px;margin-top:3px;">${noteOf(t)}</div>
       </div>
-      ${settle ? `<button class="btn btn-ghost" style="padding:6px 13px;font-size:13px;border-radius:99px;color:var(--green);" onclick="event.stopPropagation();settleOrder('${o.id}')">结清</button>` : ''}
+      ${settle ? `<button class="pay-btn" onclick="event.stopPropagation();openPaymentModal('${o.id}')">收款</button>` : ''}
     </div>`;
   };
   const wrap = rows => rows.length ? `<div class="card list">${rows.join("")}</div>` : empty;
@@ -1752,14 +1830,14 @@ function renderMetricDrillView(metric) {
   }
   if (metric === "boxes" || metric === "pieces") {
     const sorted = [...data.goods].sort((a,b) => metric==="boxes" ? b.boxes-a.boxes : b.pieces-a.pieces);
-    return wrap(sorted.map(g => `<div class="row clickable" style="padding:12px 0;gap:12px;" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
+    return wrap(sorted.map(g => `<div class="row clickable" style="padding:12px 0;gap:12px;" onclick="pushNav({type:'goodDetail', name:'${ejs(g.name)}'})">
       ${goodPhotoHTML(g.name, 44)}
       <div style="flex:1;min-width:0;"><div class="ellipsis" style="font-weight:600;">${esc(g.name)}</div><div class="meta" style="margin-top:3px;">均价 ${money(g.avgP)}</div></div>
       <strong style="white-space:nowrap;">${metric==="boxes" ? g.boxes+" 箱" : g.pieces+" 件"}</strong>
     </div>`));
   }
   if (metric === "clients") {
-    return wrap(data.clients.map(c => `<div class="row clickable" style="padding:13px 0;" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
+    return wrap(data.clients.map(c => `<div class="row clickable" style="padding:13px 0;" onclick="pushNav({type:'clientDetail', name:'${ejs(c.name)}'})">
       <div class="ellipsis" style="font-weight:600;">${esc(c.name)}</div>
       <div style="text-align:right;"><strong>${money(c.spent)}</strong><div style="font-size:12.5px;margin-top:3px;">${owed(c)}</div></div>
     </div>`));
@@ -1777,60 +1855,56 @@ function renderClientDetailView(clientName) {
   const cp = state.clients.find(x => (x.name||"").toLowerCase() === (clientName||"").toLowerCase());
   if (!c && !cp) return `<div class="empty">没有该客户</div>`;
 
-  const displayName = cp ? cp.name : c.name;
-  const contact = cp ? [cp.phone, cp.note].filter(Boolean).map(esc).join(" · ") : "";
-  const header = `
-      <div class="row">
-        <div style="min-width:0;">
-          <div style="font-size:19px;font-weight:600;">${esc(displayName)}</div>
-          ${contact ? `<div class="meta" style="margin-top:3px;">${contact}</div>` : ''}
-        </div>
-        <button class="icon-btn" aria-label="编辑" onclick="openClientModal('${cp ? cp.id : ''}', '${esc(displayName)}')">${icon("edit")}</button>
-      </div>`;
+  const name = cp ? cp.name : c.name;
+  const phone = cp && cp.phone ? cp.phone.replace(/[^0-9+]/g, "") : "";
+  const contact = `${phone ? `<a href="tel:${phone}" style="color:var(--blue);text-decoration:none;font-size:14px;">${esc(cp.phone)}</a>` : ''}
+      ${cp && cp.note ? `<div class="meta" style="margin-top:4px;">${esc(cp.note)}</div>` : ''}`;
   if (!c) {
-    return `<div class="card">${header}
-      <button class="btn btn-primary" style="width:100%;margin-top:16px;" onclick="openOrderModal(null, '${esc(displayName)}')">开单</button>
+    return `<div class="card"><div style="font-size:19px;font-weight:600;margin-bottom:6px;">${esc(name)}</div>${contact}
+      <button class="btn btn-primary" style="width:100%;margin-top:16px;" onclick="openOrderModal(null, '${ejs(name)}')">开单</button>
     </div>`;
   }
-
-  const unpaidList = c.orderList.filter(r => r.unpaidCents > 0);
-  const paidList = c.orderList.filter(r => r.paidCents > 0);
-  const gList = Object.values(c.goods).sort((a,b)=>b.spentCents-a.spentCents);
-  const billRow = (r, val, color) => `
-        <div class="row clickable" style="padding:12px 0;" onclick="pushNav({type:'orderDetail', id:'${r.id}'})">
-          <div><div style="font-size:14px;font-weight:600;">${r.date}</div><div class="meta" style="margin-top:2px;">${r.boxes} 箱 · 总 ${money(r.total)}</div></div>
-          <strong style="color:${color};font-variant-numeric:tabular-nums;">${money(val)}</strong>
-        </div>`;
+  const clear = c.unpaidCents <= 0;
+  const list = c.orderList.filter(r => clientOrderFilter === "all" || (clientOrderFilter === "due") === (r.unpaidCents > 0));
+  const gList = Object.values(c.goods).sort((a,b) => b.spentCents - a.spentCents);
 
   return `
-    <div class="card">${header}
-      <div style="font-size:32px;font-weight:700;letter-spacing:-0.8px;margin-top:14px;font-variant-numeric:tabular-nums;">${money(c.spent)}</div>
-      <div class="meta" style="margin-top:4px;">${c.orders} 单 · ${qtyText(c.boxes, c.pieces)}</div>
-      <div class="row" style="border-top:1px solid var(--border);padding-top:14px;margin-top:14px;font-size:14px;font-weight:600;">
-        <span style="color:var(--green);">已付 ${money(c.paid)}</span>
-        <span style="color:${c.unpaidCents>0?'var(--red)':'var(--sub)'};">未付 ${money(c.unpaid)}</span>
-      </div>
-      <div class="row" style="margin-top:14px;">
-        <button class="btn btn-primary" style="flex:1;" onclick="openOrderModal(null, '${esc(c.name)}')">开单</button>
-        <button class="btn btn-ghost" style="flex:1;" onclick="copyClientStatement('${esc(c.name)}')">复制对账单</button>
-      </div>
-      ${c.unpaidCents > 0 ? `<button class="btn btn-green" style="width:100%;margin-top:8px;" onclick="settleAllOrdersForClient('${esc(c.name)}')">全部结清</button>` : ''}
+    <div class="card">
+      <div style="font-size:18px;font-weight:600;">${esc(name)}</div>
+      ${contact}
+      <div class="meta" style="margin-top:14px;font-size:14px;">${clear ? '已全部结清' : '未付'}</div>
+      <div style="font-size:34px;font-weight:700;letter-spacing:-0.8px;font-variant-numeric:tabular-nums;color:${clear ? 'var(--green)' : 'var(--red)'};">${money(clear ? c.spent : c.unpaid)}</div>
+      <div class="bar-track"><div style="background:var(--green);width:${c.spentCents > 0 ? (c.paidCents / c.spentCents * 100) : 100}%;"></div></div>
+      <div class="row meta" style="font-size:14px;"><span>已收 ${money(c.paid)}</span><span>总额 ${money(c.spent)}</span></div>
+    </div>
+    <div class="row" style="margin-bottom:12px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="openOrderModal(null, '${ejs(name)}')">开单</button>
+      <button class="btn btn-ghost" style="flex:1;color:var(--blue);background:rgba(37,99,235,0.11);" onclick="copyClientStatement('${ejs(c.name)}')">对账单</button>
+      ${clear ? '' : `<button class="btn" style="flex:1;color:var(--green);background:rgba(34,197,94,0.14);" onclick="settleAllOrdersForClient('${ejs(c.name)}')">全部结清</button>`}
     </div>
 
-    ${unpaidList.length ? `<div class="sect">未付</div>
-    <div class="card list">${unpaidList.map(r => billRow(r, r.unpaid, 'var(--red)')).join("")}</div>` : ''}
+    <div class="sect">订单</div>
+    <div class="seg">${[['all','全部'],['due','待收'],['paid','已结清']].map(([k,v]) =>
+      `<button class="${clientOrderFilter===k?'active':''}" onclick="clientOrderFilter='${k}';render()">${v}</button>`).join("")}</div>
+    ${list.length ? `<div class="card list">${list.map(r => `
+      <div class="row clickable" style="padding:12px 0;" onclick="pushNav({type:'orderDetail', id:'${r.id}'})">
+        <div style="flex:1;"><div style="font-size:15px;font-weight:600;">${r.date}</div><div class="meta" style="margin-top:3px;">${r.boxes} 箱</div></div>
+        <div style="text-align:right;font-variant-numeric:tabular-nums;">
+          <strong style="font-size:15px;">${money(r.total)}</strong>
+          <div style="font-size:12.5px;margin-top:3px;">${r.unpaidCents > 0 ? `<span class="owed">未付 ${money(r.unpaid)}</span>` : `<span style="color:var(--green);">已结清</span>`}</div>
+        </div>
+        ${r.unpaidCents > 0 ? `<button class="pay-btn" onclick="event.stopPropagation();openPaymentModal('${r.id}')">收款</button>` : ''}
+      </div>`).join("")}</div>` : `<div class="empty">没有订单</div>`}
 
-    ${paidList.length ? `<div class="sect">已付</div>
-    <div class="card list">${paidList.map(r => billRow(r, r.paid, 'var(--green)')).join("")}</div>` : ''}
-
-    <div class="sect">款式</div>
+    <div class="sect">常拿款式</div>
     <div class="card list">
-      ${gList.map(g => `<div class="row clickable" style="padding:12px 0;gap:12px;" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
+      ${gList.map(g => `<div class="row clickable" style="padding:12px 0;gap:12px;" onclick="pushNav({type:'goodDetail', name:'${ejs(g.name)}'})">
         ${goodPhotoHTML(g.name, 42)}
         <div style="flex:1;min-width:0;"><div class="ellipsis" style="font-weight:600;">${esc(g.name)}</div><div class="meta" style="margin-top:3px;">${g.boxes} 箱 · 均价 ${money(g.pieces?g.spent/g.pieces:0)}</div></div>
         <strong style="font-variant-numeric:tabular-nums;">${money(g.spent)}</strong>
       </div>`).join("")}
-    </div>`;
+    </div>
+    <div class="meta" style="text-align:center;">${c.orders} 单 · ${qtyText(c.boxes, c.pieces)}</div>`;
 }
 
 function renderGoodDetailView(goodName) {
@@ -1844,7 +1918,6 @@ function renderGoodDetailView(goodName) {
       <div style="font-size:18px;font-weight:600;">${esc(goodName)}</div>
       ${cat ? `<div style="font-size:14px;margin-top:4px;">${money(cat.defaultPrice)} <span class="meta">· ${cat.defaultPiecesPerBox} 件/箱${cat.category ? ' · '+esc(cat.category) : ''}</span></div>` : ''}
     </div>
-    <button class="icon-btn" aria-label="编辑" onclick="openGoodModal('${cat?cat.id:''}', '${esc(goodName)}')">${icon("edit")}</button>
   </div>`;
 
   if (!g) return html + `<div class="empty">还没有销售记录</div>`;
@@ -1860,7 +1933,7 @@ function renderGoodDetailView(goodName) {
     </div>
     <div class="sect">客户</div>
     <div class="card list">
-      ${cList.map(c => `<div class="row clickable" style="padding:12px 0;" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
+      ${cList.map(c => `<div class="row clickable" style="padding:12px 0;" onclick="pushNav({type:'clientDetail', name:'${ejs(c.name)}'})">
         <div style="min-width:0;"><div class="ellipsis" style="font-weight:600;">${esc(c.name)}</div><div class="meta" style="margin-top:3px;">${c.boxes} 箱 · 均价 ${money(c.pieces?c.rev/c.pieces:0)}</div></div>
         <strong style="font-variant-numeric:tabular-nums;">${money(c.rev)}</strong>
       </div>`).join("")}
@@ -1971,8 +2044,8 @@ function renderGlobalApprovalBar() {
       <div style="font-size:16px;font-weight:600;">「${esc(req.deviceName)}」请求同步账本</div>
       <div style="font-size:12.5px;opacity:0.85;margin:3px 0 12px;">设备 ${esc(req.deviceId.slice(-4).toUpperCase())}</div>
       <div class="row" style="gap:8px;">
-        <button class="btn" style="flex:1;background:#fff;color:#1d4ed8;padding:9px 12px;" onclick="approvePairRequest('${esc(req.deviceId)}')">允许</button>
-        <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;padding:9px 14px;" onclick="rejectPairRequest('${esc(req.deviceId)}')">拒绝</button>
+        <button class="btn" style="flex:1;background:#fff;color:#1d4ed8;padding:9px 12px;" onclick="approvePairRequest('${ejs(req.deviceId)}')">允许</button>
+        <button class="btn" style="background:rgba(255,255,255,0.2);color:#fff;padding:9px 14px;" onclick="rejectPairRequest('${ejs(req.deviceId)}')">拒绝</button>
       </div>
     </div>
   `).join("");
@@ -2054,9 +2127,10 @@ async function mergeIncomingLedger(pkg) {
   const tombMap = new Map((state.deletedOrders || []).map(t => [t.id, t.deletedAt]));
   (pkg.deletedOrders || []).forEach(t => {
     if (!t || !t.id) return;
-    const prev = tombMap.get(t.id);
+    const tid = String(t.id).toLowerCase();
+    const prev = tombMap.get(tid);
     if (!prev || new Date(t.deletedAt) > new Date(prev)) {
-      tombMap.set(t.id, t.deletedAt);
+      tombMap.set(tid, t.deletedAt);
       changed = true;
     }
   });
@@ -2717,9 +2791,9 @@ function renderSyncTab() {
                 <span class="meta" style="white-space:nowrap;${isOnline?'color:var(--green);':''}">${isOnline ? '在线' : '离线'}${dev.lastSyncAt ? ' · '+esc(dev.lastSyncAt) : ''}</span>
               </div>
               <div class="row" style="margin-top:10px;justify-content:flex-start;flex-wrap:wrap;">
-                <button class="btn btn-ghost" style="${small}${autoOn?'color:var(--green);':''}" onclick="toggleApprovedDeviceAutoSync('${esc(dev.deviceId)}')">自动同步 ${autoOn ? '开' : '关'}</button>
-                ${isOnline ? `<button class="btn btn-ghost" style="${small}" onclick="syncSingleApprovedDeviceNow('${esc(dev.deviceId)}')">立即同步</button>` : ''}
-                <button class="btn btn-red" style="${small}" onclick="revokeApprovedDevice('${esc(dev.deviceId)}')">移除</button>
+                <button class="btn btn-ghost" style="${small}${autoOn?'color:var(--green);':''}" onclick="toggleApprovedDeviceAutoSync('${ejs(dev.deviceId)}')">自动同步 ${autoOn ? '开' : '关'}</button>
+                ${isOnline ? `<button class="btn btn-ghost" style="${small}" onclick="syncSingleApprovedDeviceNow('${ejs(dev.deviceId)}')">立即同步</button>` : ''}
+                <button class="btn btn-red" style="${small}" onclick="revokeApprovedDevice('${ejs(dev.deviceId)}')">移除</button>
               </div>
             </div>`;
         }).join("")}</div>`}
@@ -2750,11 +2824,12 @@ function renderSyncTab() {
 // ==================== 5. 设置、新版 Safari 安装指引与报表导出 ====================
 function renderSettingsTab() {
   const onlineUrl = window.location.href.startsWith("http") ? window.location.href : "https://ambrooog.github.io/order-ledger/";
+  const cfg = state.syncConfig || {};
+  const online = cfg.role === "host" ? [...hostActiveConns.values()].some(c => c && c.open) : !!(guestHostConn && guestHostConn.open);
+  const syncText = !cfg.role || cfg.role === "none" ? "未配对" : (online ? "已连接" : "离线");
   return `
-    <div class="sect" style="margin-top:4px;">报表</div>
     <div class="card list">
-      <button class="list-row" onclick="exportOrdersCSV()">订单明细${icon("chev")}</button>
-      <button class="list-row" onclick="exportClientsCSV()">客户汇总${icon("chev")}</button>
+      <button class="list-row" onclick="openSync()">同步<span class="row meta" style="gap:6px;">${syncText}${icon("chev")}</span></button>
     </div>
 
     <div class="sect">备份</div>
@@ -2763,6 +2838,13 @@ function renderSettingsTab() {
       <label class="list-row">导入备份${icon("chev")}
         <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
       </label>
+    </div>
+
+    <div class="sect">报表</div>
+    <div class="card list">
+      <button class="list-row" onclick="exportOrdersCSV()">订单明细${icon("chev")}</button>
+      <button class="list-row" onclick="exportClientsCSV()">客户汇总${icon("chev")}</button>
+      <button class="list-row" onclick="exportGoodsCSV()">款式销量${icon("chev")}</button>
     </div>
 
     <div class="sect">通用</div>
@@ -2798,24 +2880,46 @@ function openOrderModal(orderId, presetClient) {
   document.getElementById("fStatus").value = existing ? existing.paymentStatusRaw : "paid";
   document.getElementById("fPaidAmount").value = existing ? (existing.paidAmount || "") : "";
   const localNow = new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
-  document.getElementById("fDate").value = existing ? (existing.createdAt||localNow).slice(0,16) : localNow;
+  document.getElementById("fDate").value = existing ? toLocalInput(existing.createdAt) : localNow;
   document.getElementById("fNote").value = existing ? (existing.note || "") : "";
   draftItems = existing ? JSON.parse(JSON.stringify(existing.items)) : [{ id:uuid(), goodName:"", boxCount:1, piecesPerBox:24, unitPrice:"" }];
-  togglePartialInput();
+  openDraftId = null;
+  draftOpenedUpdatedAt = existing ? existing.updatedAt : null;
+  setDraftStatus(document.getElementById("fStatus").value);
   renderClientChips();
   renderQuickModels();
   renderDraftItems();
   document.getElementById("orderModal").classList.add("open");
+  document.querySelector("#orderModal .modal").scrollTop = 0;
+  draftSnapshot = draftState();
 }
 function closeOrderModal() { document.getElementById("orderModal").classList.remove("open"); }
-function togglePartialInput() {
-  document.getElementById("fPaidAmount").style.display = document.getElementById("fStatus").value === "partial" ? "block" : "none";
+function toLocalInput(iso) {
+  return fmtDate(iso).replace(" ", "T");
+}
+function setDraftStatus(v) {
+  document.getElementById("fStatus").value = v;
+  document.querySelectorAll("#fStatusSeg button").forEach(b => b.classList.toggle("active", b.dataset.v === v));
+  document.getElementById("fPaidAmount").style.display = v === "partial" ? "block" : "none";
+}
+function draftState() {
+  return JSON.stringify([["fClient","fStatus","fPaidAmount","fDate","fNote"].map(id => document.getElementById(id).value),
+    draftItems.map(i => [i.goodName, String(i.boxCount), String(i.piecesPerBox), String(i.unitPrice)])]);
+}
+function cancelOrderModal() {
+  if (draftState() !== draftSnapshot && !confirm("放弃修改？")) return;
+  closeOrderModal();
+}
+function draftUntouched(it) {
+  return !(it.goodName||"").trim() && !String(it.unitPrice||"").trim() && (parseInt(it.boxCount)||0) <= 1;
 }
 
 function renderClientChips() {
-  const names = [...new Set([...state.orders.map(o=>o.clientName), ...state.clients.map(c=>c.name)].filter(Boolean))];
+  const seen = new Set();
+  const names = [...[...state.orders].sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)).map(o=>o.clientName), ...state.clients.map(c=>c.name)]
+    .filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
   document.getElementById("clientChips").innerHTML = names.slice(0,14).map(n =>
-    `<button type="button" class="chip" onclick="document.getElementById('fClient').value='${esc(n)}';renderQuickModels();renderDraftItems()">${esc(n)}</button>`
+    `<button type="button" class="chip" onclick="document.getElementById('fClient').value='${ejs(n)}';renderQuickModels();renderDraftItems()">${esc(n)}</button>`
   ).join("");
 }
 
@@ -2837,15 +2941,83 @@ function getSuggestion(goodName, clientName) {
   };
 }
 
+// 该客户常拿的款式排在最前
+function styleNames() {
+  const client = document.getElementById("fClient").value.trim().toLowerCase();
+  const seen = new Set();
+  const mine = client ? state.orders.filter(o => (o.clientName||"").toLowerCase() === client).flatMap(o => (o.items||[]).map(i => i.goodName)) : [];
+  return [...mine, ...state.goods.map(g => g.name), ...state.orders.flatMap(o => (o.items||[]).map(i => i.goodName))]
+    .filter(n => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase()));
+}
+
+function draftBoxes(name) {
+  return draftItems.filter(i => (i.goodName||"").toLowerCase() === name.toLowerCase()).reduce((s,i) => s + (parseInt(i.boxCount)||0), 0);
+}
+
 function renderQuickModels() {
-  const names = [...new Set([...state.goods.map(g=>g.name), ...state.orders.flatMap(o=>(o.items||[]).map(i=>i.goodName))].filter(Boolean))];
-  const card = document.getElementById("quickPickCard");
-  if (names.length === 0) { card.style.display = "none"; return; }
-  card.style.display = "block";
-  document.getElementById("quickModelChips").innerHTML = names.map(n => {
-    const cnt = draftItems.filter(i => (i.goodName||"").toLowerCase()===n.toLowerCase()).reduce((s,i)=>s+(parseInt(i.boxCount)||0), 0);
-    return `<button type="button" class="chip ${cnt>0?'active':''}" onclick="quickPickModel('${esc(n)}')">${esc(n)}${cnt>0?' · '+cnt+'箱':''}</button>`;
+  const strip = document.getElementById("quickModelChips");
+  const left = strip.scrollLeft;
+  const names = styleNames();
+  strip.style.display = names.length ? "flex" : "none";
+  strip.innerHTML = `<button type="button" class="tile" style="color:var(--blue);" onclick="openPicker()"><div class="thumb">${icon("grid")}</div>全部</button>` + names.slice(0, 12).map(n => {
+    const cnt = draftBoxes(n);
+    return `<button type="button" class="tile" onclick="quickPickModel('${ejs(n)}')">${cnt > 0 ? `<span class="n">${cnt}</span>` : ''}${goodPhotoHTML(n, 58)}<div class="ellipsis">${esc(n)}</div></button>`;
   }).join("");
+  strip.scrollLeft = left;
+}
+
+function openPicker() {
+  document.getElementById("pickSearch").value = "";
+  renderPicker();
+  document.getElementById("pickModal").classList.add("open");
+}
+function closePicker() { document.getElementById("pickModal").classList.remove("open"); }
+
+function renderPicker() {
+  const raw = document.getElementById("pickSearch").value.trim();
+  const q = raw.toLowerCase();
+  const names = styleNames();
+  const client = document.getElementById("fClient").value.trim();
+  const list = names.filter(n => !q || n.toLowerCase().includes(q));
+  const total = draftItems.filter(i => (i.goodName||"").trim()).reduce((s,i) => s + (parseInt(i.boxCount)||0), 0);
+  document.getElementById("pickDoneBtn").textContent = total ? `完成 ${total} 箱` : "完成";
+  document.getElementById("pickGrid").innerHTML =
+    (raw && !names.some(n => n.toLowerCase() === q) ? `<button class="btn btn-ghost" style="width:100%;color:var(--blue);margin-bottom:12px;" onclick="addNamedDraft('${ejs(raw)}')">新增「${esc(raw)}」</button>` : '') +
+    `<div class="pick-grid">${list.map(n => {
+      const cnt = draftBoxes(n);
+      const s = getSuggestion(n, client);
+      return `<div class="pick ${cnt ? 'on' : ''}">
+        ${goodPhotoHTML(n, 72)}
+        <div class="ellipsis" style="font-size:14px;font-weight:600;">${esc(n)}</div>
+        <div class="row" style="margin-top:8px;">${cnt
+          ? `<div class="step" style="width:100%;justify-content:space-between;"><button aria-label="减一箱" onclick="pickMinus('${ejs(n)}')">−</button><strong>${cnt} 箱</strong><button aria-label="加一箱" onclick="quickPickModel('${ejs(n)}')">+</button></div>`
+          : `<span class="meta">${money(s.clientPrice || s.refPrice || 0)}</span><div class="step"><button aria-label="加一箱" onclick="quickPickModel('${ejs(n)}')">+</button></div>`}</div>
+      </div>`;
+    }).join("")}</div>`;
+}
+
+function pickMinus(name) {
+  const i = draftItems.findIndex(x => (x.goodName||"").toLowerCase() === name.toLowerCase());
+  if (i < 0) return;
+  if ((parseInt(draftItems[i].boxCount)||0) <= 1) removeDraft(i);
+  else { draftItems[i].boxCount = parseInt(draftItems[i].boxCount) - 1; renderQuickModels(); renderDraftItems(); }
+  renderPicker();
+}
+
+function addNamedDraft(name) {
+  closePicker();
+  addDraftItem();
+  const it = draftItems.find(i => i.id === openDraftId);
+  if (it) it.goodName = name;
+  renderQuickModels();
+  renderDraftItems();
+}
+
+function removeDraft(idx) {
+  draftItems.splice(idx, 1);
+  if (!draftItems.length) draftItems.push({ id:uuid(), goodName:"", boxCount:1, piecesPerBox:24, unitPrice:"" });
+  renderQuickModels();
+  renderDraftItems();
 }
 
 function quickPickModel(name) {
@@ -2854,17 +3026,24 @@ function quickPickModel(name) {
   const p = sug.clientPrice || sug.refPrice || "";
   const hit = draftItems.find(i => (i.goodName||"").toLowerCase() === name.toLowerCase());
   if (hit) hit.boxCount = (parseInt(hit.boxCount)||0) + 1;
-  else if (draftItems.length === 1 && !draftItems[0].goodName) {
+  else if (draftItems.length === 1 && draftUntouched(draftItems[0])) {
     draftItems[0] = { id:uuid(), goodName:name, boxCount:1, piecesPerBox:sug.pack, unitPrice:p };
   } else {
     draftItems.push({ id:uuid(), goodName:name, boxCount:1, piecesPerBox:sug.pack, unitPrice:p });
   }
   renderQuickModels();
   renderDraftItems();
+  if (document.getElementById("pickModal").classList.contains("open")) renderPicker();
 }
 
 function addDraftItem() {
-  draftItems.push({ id:uuid(), goodName:"", boxCount:1, piecesPerBox:24, unitPrice:"" });
+  const empty = draftItems.find(draftUntouched);
+  if (empty) openDraftId = empty.id;
+  else {
+    const it = { id:uuid(), goodName:"", boxCount:1, piecesPerBox:(draftItems[draftItems.length-1]||{}).piecesPerBox || 24, unitPrice:"" };
+    draftItems.push(it);
+    openDraftId = it.id;
+  }
   renderDraftItems();
 }
 
@@ -2901,37 +3080,48 @@ function onDraftGoodNameInput(idx, el) {
   if (thumbBox) thumbBox.innerHTML = goodPhotoHTML(el.value, 40);
 }
 
+function draftHeadHTML(it) {
+  const up = parseNum(it.unitPrice);
+  return `<div class="ellipsis" style="font-size:15px;font-weight:600;">${esc((it.goodName||"").trim() || "新款式")}</div>
+    <div class="meta" style="margin-top:3px;${up > 0 ? '' : 'color:var(--orange);'}">${up > 0 ? `${parseInt(it.piecesPerBox)||0} 件 × ${money(up)}` : '填写单价'}</div>`;
+}
+
 function renderDraftItems() {
   document.getElementById("itemsContainer").innerHTML = draftItems.map((it, idx) => {
-    const b = Math.max(parseInt(it.boxCount)||0, 0);
-    const p = Math.max(parseInt(it.piecesPerBox)||0, 0);
-    const up = Math.max(parseFloat(it.unitPrice)||0, 0);
-    return `<div class="card">
-      <div class="row" style="margin-bottom:9px;">
-        <span id="thumb_${idx}" style="display:inline-flex;">${goodPhotoHTML(it.goodName, 40)}</span>
-        <input placeholder="款号 / 名称" value="${esc(it.goodName)}" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;onDraftGoodNameInput(${idx},this)" oninput="onDraftGoodNameInput(${idx},this)">
-        ${draftItems.length>1
-          ? `<button type="button" class="btn btn-red" style="padding:9px;" aria-label="删除款式" onclick="draftItems.splice(${idx},1);renderQuickModels();renderDraftItems()">${icon("trash")}</button>`
-          : `<button type="button" class="btn btn-ghost" style="padding:9px 12px;font-size:13px;white-space:nowrap;" onclick="draftItems[0]={id:uuid(),goodName:'',boxCount:1,piecesPerBox:24,unitPrice:''};renderQuickModels();renderDraftItems()">清空</button>`}
+    const open = it.id === openDraftId;
+    if (!open && draftUntouched(it)) return "";
+    const c = itemCalc(it);
+    return `<div style="padding:12px 0;">
+      <div class="row" style="gap:10px;">
+        <div class="clickable row" style="flex:1;min-width:0;justify-content:flex-start;" onclick="openDraftId=${open ? 'null' : `'${it.id}'`};renderDraftItems()">
+          <div id="dh_${idx}" style="min-width:0;">${draftHeadHTML(it)}</div>
+          <span style="color:var(--sub);display:inline-flex;transform:rotate(${open ? 180 : 0}deg);">${icon("down")}</span>
+        </div>
+        <div style="text-align:right;">
+          <strong id="sub_${idx}" style="display:block;font-size:14px;font-variant-numeric:tabular-nums;">${money(c.subtotal)}</strong>
+          <div class="step" style="margin-top:4px;">
+            <button type="button" aria-label="减一箱" onclick="adjBox(${idx},-1)">−</button>
+            <input type="number" inputmode="numeric" aria-label="箱数" value="${esc(it.boxCount)}" oninput="draftItems[${idx}].boxCount=this.value;updateModalSummary()"><span class="meta">箱</span>
+            <button type="button" aria-label="加一箱" onclick="adjBox(${idx},1)">+</button>
+          </div>
+        </div>
       </div>
-      <div class="row" style="margin-bottom:8px;">
-        <span style="font-size:13px;color:var(--sub);width:46px;">箱数</span>
-        <button type="button" class="btn btn-ghost" style="padding:6px 11px;" onclick="adjBox(${idx},-1)">－</button>
-        <input type="number" value="${it.boxCount}" style="width:64px;text-align:center;font-weight:700;" oninput="draftItems[${idx}].boxCount=this.value;updateModalSummary()">
-        <button type="button" class="btn btn-ghost" style="padding:6px 11px;" onclick="adjBox(${idx},1)">＋</button>
-        <button type="button" class="chip" onclick="adjBox(${idx},2)">+2</button>
-        <button type="button" class="chip" onclick="adjBox(${idx},5)">+5</button>
-      </div>
-      <div class="row" style="margin-bottom:8px;">
-        <div style="flex:1;"><label class="field-label">每箱件数</label><input type="number" value="${it.piecesPerBox}" oninput="draftItems[${idx}].piecesPerBox=this.value;updateModalSummary()"></div>
-        <div style="flex:1.2;"><label class="field-label">单价</label><input type="number" step="0.01" placeholder="0.00" value="${it.unitPrice}" oninput="draftItems[${idx}].unitPrice=this.value;updateModalSummary()"></div>
-      </div>
-      <div id="sug_${idx}">${buildDraftSuggestionHTML(idx)}</div>
-      <div style="font-size:12.5px;color:var(--sub);margin-top:8px;text-align:right;" id="sub_${idx}">
-        ${b*p} 件 · <strong style="color:var(--text)">${money(b*p*up)}</strong>
-      </div>
+      ${open ? `<div style="margin-top:12px;">
+        <div class="row" style="margin-bottom:10px;">
+          <span id="thumb_${idx}" style="display:inline-flex;">${goodPhotoHTML(it.goodName, 44)}</span>
+          <input placeholder="款号 / 名称" value="${esc(it.goodName)}" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;onDraftGoodNameInput(${idx},this)" oninput="onDraftGoodNameInput(${idx},this)">
+        </div>
+        <div class="row">
+          <div style="flex:1;"><label class="field-label">单价</label><input type="number" inputmode="decimal" step="0.01" placeholder="0.00" value="${esc(it.unitPrice)}" oninput="draftItems[${idx}].unitPrice=this.value;updateModalSummary()"></div>
+          <div style="flex:1;"><label class="field-label">每箱件数</label><input type="number" inputmode="numeric" list="packSizes" value="${esc(it.piecesPerBox)}" oninput="draftItems[${idx}].piecesPerBox=this.value;updateModalSummary()"></div>
+        </div>
+        <div class="row" style="margin-top:4px;">
+          <div id="sug_${idx}">${buildDraftSuggestionHTML(idx)}</div>
+          <button type="button" class="btn" style="background:none;color:var(--red);padding:8px 0;" onclick="removeDraft(${idx})">删除</button>
+        </div>
+      </div>` : ''}
     </div>`;
-  }).join("");
+  }).join("") + `<datalist id="packSizes">${[6,12,16,18,20,24,30,36,48,60].map(n => `<option value="${n}">`).join("")}</datalist>`;
   updateModalSummary();
 }
 
@@ -2941,7 +3131,9 @@ function updateModalSummary() {
     const ic = itemCalc(it);
     if ((it.goodName||"").trim()) { boxes+=ic.boxes; pieces+=ic.pieces; totalCents+=ic.subCents; }
     const el = document.getElementById("sub_"+idx);
-    if (el) el.innerHTML = `${ic.pieces} 件 · <strong style="color:var(--text)">${money(ic.subtotal)}</strong>`;
+    if (el) el.textContent = money(ic.subtotal);
+    const head = document.getElementById("dh_"+idx);
+    if (head) head.innerHTML = draftHeadHTML(it);
   });
   document.getElementById("modalQtyInfo").textContent = qtyText(boxes, pieces);
   document.getElementById("modalTotalInfo").textContent = money(totalCents / 100);
@@ -2950,8 +3142,20 @@ function updateModalSummary() {
 async function saveOrder() {
   const clientName = document.getElementById("fClient").value.trim();
   if (!clientName) return alert("请填写客户");
+  const bad = (it, msg) => { openDraftId = it.id; renderDraftItems(); alert(msg); };
+  const unnamed = draftItems.find(i => !(i.goodName||"").trim() && !draftUntouched(i));
+  if (unnamed) return bad(unnamed, "有一款还没有填写款号");
   const valid = draftItems.filter(i => (i.goodName||"").trim());
   if (valid.length === 0) return alert("请至少添加一款");
+  const zero = valid.find(i => !(parseInt(i.boxCount, 10) > 0) || !(parseInt(i.piecesPerBox, 10) > 0));
+  if (zero) return bad(zero, `「${zero.goodName}」的箱数和件数必须大于 0`);
+  const totalCents = valid.reduce((s, i) => s + itemCalc(i).subCents, 0);
+  if (document.getElementById("fStatus").value === "partial") {
+    const paid = toCents(document.getElementById("fPaidAmount").value);
+    if (paid < 0 || paid > totalCents) return alert("已收金额应在 0 到订单总额之间");
+  }
+  const latest = editingOrderId ? state.orders.find(o => o.id === editingOrderId) : null;
+  if (latest && draftOpenedUpdatedAt && latest.updatedAt !== draftOpenedUpdatedAt && !confirm("订单已在另一台设备修改，仍然保存？")) return;
   const nowIso = new Date().toISOString();
   const existing = editingOrderId ? state.orders.find(o => o.id === editingOrderId) : null;
   const rawObj = {
@@ -2976,6 +3180,7 @@ async function saveOrder() {
   if (editingOrderId) {
     const i = state.orders.findIndex(o => o.id === editingOrderId);
     if (i >= 0) state.orders[i] = orderObj;
+    else state.orders.unshift(orderObj); // 编辑期间被另一台设备删除：重新保存，不丢内容
   } else {
     state.orders.unshift(orderObj);
   }
@@ -3010,11 +3215,6 @@ function duplicateOrder(id) {
   renderDraftItems();
 }
 
-async function settleOrder(id) {
-  const o = state.orders.find(x => x.id === id);
-  if (o) { o.paymentStatusRaw = "paid"; o.paidAmount = orderTotals(o).total; o.updatedAt = new Date().toISOString(); await persist(); render(); }
-}
-
 async function settleAllOrdersForClient(clientName) {
   const target = (clientName || "").toLowerCase();
   const unpaidOrders = state.orders.filter(o => (o.clientName || "").toLowerCase() === target && orderTotals(o).unpaidCents > 0);
@@ -3036,24 +3236,45 @@ function openPaymentModal(orderId) {
   paymentTargetOrderId = orderId;
   const t = orderTotals(o);
   document.getElementById("pmOrderTotal").textContent = money(t.total);
-  document.getElementById("pmCurPaid").textContent = "已付 " + money(t.paid);
-  document.getElementById("pmCurUnpaid").textContent = "未付 " + money(t.unpaid);
-  document.getElementById("pmExactPaid").value = t.paid.toFixed(2);
-  document.getElementById("pmAddDelta").value = "";
+  document.getElementById("pmCurPaid").textContent = money(t.paid);
+  document.getElementById("pmCurUnpaid").textContent = money(t.unpaid);
+  document.getElementById("pmCur").textContent = state.currencySymbol;
+  document.getElementById("pmSettleBtn").style.display = t.unpaidCents > 0 ? "" : "none";
+  document.getElementById("pmResetBtn").style.display = t.paidCents > 0 ? "" : "none";
+  setPayMode(t.unpaidCents > 0 ? "add" : "set");
   document.getElementById("paymentModal").classList.add("open");
+  document.getElementById("pmAmount").focus();
 }
-function closePaymentModal() { document.getElementById("paymentModal").classList.remove("open"); }
 
-function addDeltaToExactPaid() {
+function setPayMode(m) {
+  payMode = m;
+  document.querySelectorAll("#pmSeg button").forEach(b => b.classList.toggle("active", b.dataset.v === m));
+  const o = state.orders.find(x => x.id === paymentTargetOrderId);
+  document.getElementById("pmAmount").value = m === "set" && o ? orderTotals(o).paid.toFixed(2) : "";
+  updatePayPreview();
+}
+
+// 返回保存后的已收金额（分）；金额无效时返回 null
+function payResultCents() {
+  const o = state.orders.find(x => x.id === paymentTargetOrderId);
+  const raw = document.getElementById("pmAmount").value.trim();
+  if (!o || raw === "" || toCents(raw) < 0) return null;
+  const t = orderTotals(o);
+  const next = toCents(raw) + (payMode === "add" ? t.paidCents : 0);
+  return next <= t.totalCents ? next : null;
+}
+
+function updatePayPreview() {
   const o = state.orders.find(x => x.id === paymentTargetOrderId);
   if (!o) return;
-  const t = orderTotals(o);
-  const curCents = toCents(document.getElementById("pmExactPaid").value);
-  const addCents = toCents(document.getElementById("pmAddDelta").value);
-  const nextCents = Math.min(Math.max(curCents + addCents, 0), t.totalCents);
-  document.getElementById("pmExactPaid").value = (nextCents / 100).toFixed(2);
-  document.getElementById("pmAddDelta").value = "";
+  const next = payResultCents();
+  const raw = document.getElementById("pmAmount").value.trim();
+  const el = document.getElementById("pmPreview");
+  el.style.color = raw && next === null ? "var(--red)" : "";
+  el.textContent = !raw ? "" : (next === null ? "超过订单总额" : `保存后未付 ${money((orderTotals(o).totalCents - next) / 100)}`);
 }
+
+function closePaymentModal() { document.getElementById("paymentModal").classList.remove("open"); }
 
 async function quickSetPaymentMode(mode) {
   const o = state.orders.find(x => x.id === paymentTargetOrderId);
@@ -3071,10 +3292,8 @@ async function applyPaymentModal() {
   const o = state.orders.find(x => x.id === paymentTargetOrderId);
   if (!o) return;
   const t = orderTotals(o);
-  let exactCents = toCents(document.getElementById("pmExactPaid").value);
-  const pendingDeltaCents = toCents(document.getElementById("pmAddDelta").value);
-  if (pendingDeltaCents > 0) exactCents += pendingDeltaCents;
-  exactCents = Math.min(Math.max(exactCents, 0), t.totalCents);
+  const exactCents = payResultCents();
+  if (exactCents === null) return alert("金额应在 0 到订单总额之间");
   if (t.totalCents > 0 && exactCents >= t.totalCents) {
     o.paymentStatusRaw = "paid";
     o.paidAmount = t.total;
@@ -3091,21 +3310,12 @@ async function applyPaymentModal() {
   render();
 }
 
-async function toggleOrderPaidStatus(id) {
-  const o = state.orders.find(x => x.id === id);
-  if (!o) return;
-  o.paymentStatusRaw = (o.paymentStatusRaw === "paid") ? "unpaid" : "paid";
-  o.paidAmount = (o.paymentStatusRaw === "paid") ? orderTotals(o).total : 0;
-  o.updatedAt = new Date().toISOString();
-  await persist(); render();
-}
-
 async function deleteOrder(id) {
-  if (confirm("删除这笔订单？")) {
+  if (confirm("删除订单？\n已配对的设备也会删除。")) {
     if (!state.deletedOrders) state.deletedOrders = [];
     state.deletedOrders.push({ id, deletedAt: new Date().toISOString() });
     state.orders = state.orders.filter(x => x.id !== id);
-    navView = null;
+    navView = (navStack.pop() || {}).view || null;
     await persist(); render();
   }
 }
@@ -3186,7 +3396,17 @@ async function saveGoodCatalog() {
     const idx = state.goods.findIndex(x => x.id === editingGoodId);
     if (idx >= 0) {
       const oldName = state.goods[idx].name;
+      if (oldName.toLowerCase() !== name.toLowerCase()) {
+        state.deletedGoods.push({ nameKey: oldName.toLowerCase(), deletedAt: nowIso });
+        const dup = state.goods.find(x => x.id !== editingGoodId && x.name.toLowerCase() === name.toLowerCase());
+        if (dup) {
+          if (!confirm(`已有「${dup.name}」，要合并吗？`)) { state.deletedGoods.pop(); return; }
+          if (!pendingGoodPhotoB64) pendingGoodPhotoB64 = dup.imageBase64 || null;
+          dup.name = "";
+        }
+      }
       state.goods[idx] = Object.assign(state.goods[idx], { name, defaultPrice:price, defaultPiecesPerBox:pack, category:cat, imageBase64:pendingGoodPhotoB64, updatedAt:nowIso });
+      state.goods = state.goods.filter(x => x.name);
       if (syncRename && oldName && oldName.toLowerCase() !== name.toLowerCase()) {
         state.orders.forEach(ord => {
           let touched = false;
@@ -3225,7 +3445,7 @@ async function deleteGoodCatalog(goodId) {
   closeGoodModal();
   if (navView && navView.type === "goodDetail" && navView.name.toLowerCase() === g.name.toLowerCase()) {
     const stillInOrders = state.orders.some(o => (o.items || []).some(it => (it.goodName || "").toLowerCase() === g.name.toLowerCase()));
-    if (!stillInOrders) navView = null;
+    if (!stillInOrders) navView = (navStack.pop() || {}).view || null;
   }
   await persist();
   render();
@@ -3257,6 +3477,15 @@ async function saveClientProfile() {
   const nowIso = new Date().toISOString();
 
   state.deletedClients = (state.deletedClients || []).filter(t => String(t.nameKey).toLowerCase() !== name.toLowerCase());
+
+  if (editingClientOrigName && editingClientOrigName.toLowerCase() !== name.toLowerCase()) {
+    const dup = state.clients.find(x => x.id !== editingClientId && x.name.toLowerCase() === name.toLowerCase());
+    if (dup) {
+      if (!confirm(`已有「${dup.name}」，要合并吗？`)) return;
+      state.clients = state.clients.filter(x => x !== dup);
+    }
+    state.deletedClients.push({ nameKey: editingClientOrigName.toLowerCase(), deletedAt: nowIso });
+  }
 
   if (editingClientId) {
     const idx = state.clients.findIndex(x => x.id === editingClientId);
@@ -3299,7 +3528,7 @@ async function deleteClientProfile(clientId, clientName) {
   state.clients = state.clients.filter(x => (x.name || "").toLowerCase() !== targetName.toLowerCase());
   closeClientModal();
   const hasOrders = state.orders.some(o => (o.clientName || "").toLowerCase() === targetName.toLowerCase());
-  if (navView && navView.type === "clientDetail" && !hasOrders) navView = null;
+  if (navView && navView.type === "clientDetail" && !hasOrders) navView = (navStack.pop() || {}).view || null;
   await persist();
   render();
 }
@@ -3356,6 +3585,15 @@ function exportClientsCSV() {
   downloadBlob(`按客户已付未付汇总_${new Date().toISOString().slice(0,10)}.csv`, "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
 }
 
+function exportGoodsCSV() {
+  const data = computeAnalytics(state.orders);
+  const rows = ["排名,童装款式,累计箱数,累计件数,销售额,销售额占比,均价,最低单价,最高单价"];
+  data.goods.forEach((g, idx) => {
+    rows.push([idx+1, `"${g.name}"`, g.boxes, g.pieces, g.rev.toFixed(2), (data.totalRevCents > 0 ? g.revCents / data.totalRevCents * 100 : 0).toFixed(1) + "%", g.avgP.toFixed(2), g.minP === Infinity ? "" : g.minP.toFixed(2), g.minP === Infinity ? "" : g.maxP.toFixed(2)].join(","));
+  });
+  downloadBlob(`童装款式销量统计_${new Date().toISOString().slice(0,10)}.csv`, "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8");
+}
+
 async function shareOrExportJSON() {
   const pkg = {
     version: CURRENT_SCHEMA_VERSION,
@@ -3388,6 +3626,14 @@ function importJSON(ev) {
   reader.onload = async e => {
     try {
       const pkg = JSON.parse(e.target.result);
+      // 备份里有本机删过的订单时，由用户决定是否恢复
+      const tomb = new Map((state.deletedOrders || []).map(t => [t.id, t.deletedAt]));
+      const gone = (pkg.orders || []).filter(o => o && o.id && tomb.has(String(o.id).toLowerCase())
+        && new Date(o.updatedAt || o.createdAt) <= new Date(tomb.get(String(o.id).toLowerCase())));
+      if (gone.length && confirm(`备份里有 ${gone.length} 单已在本机删除，要恢复吗？`)) {
+        const nowIso = new Date().toISOString();
+        gone.forEach(o => { o.updatedAt = nowIso; });
+      }
       const res = await mergeIncomingLedger(pkg);
       await persist();
       render();
@@ -3395,6 +3641,7 @@ function importJSON(ev) {
     } catch(err) { alert("无法读取该备份文件"); }
   };
   reader.readAsText(file);
+  ev.target.value = "";
 }
 
 async function checkAndApplyNewVersion() {
@@ -3457,6 +3704,7 @@ if ('serviceWorker' in navigator) {
     }).catch(()=>{});
   });
 }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 initData();
 </script>
 </body>

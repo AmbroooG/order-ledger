@@ -1,4 +1,4 @@
-const CACHE_NAME = "child-clothes-ledger-v7";
+const CACHE_NAME = "child-clothes-ledger-v8";
 const CORE_ASSETS = [
   "./",
   "./index.html",
