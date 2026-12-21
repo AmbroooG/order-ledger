@@ -229,7 +229,7 @@
 
     <div class="card">
       <div style="font-size:12px;color:var(--sub);margin-bottom:5px;">1. 客户</div>
-      <input id="fClient" placeholder="输入客户姓名或童装店名（必填）" oninput="renderQuickModels();renderDraftItems()">
+      <input id="fClient" placeholder="输入客户姓名或童装店名（必填）" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;renderQuickModels();refreshAllDraftSuggestionPills()" oninput="if(!this._ime){renderQuickModels();refreshAllDraftSuggestionPills()}">
       <div id="clientChips" class="chips" style="margin-top:8px;margin-bottom:0;"></div>
     </div>
 
@@ -531,6 +531,23 @@ function render() {
   }
 
   const root = document.getElementById("appRoot");
+  const activeEl = document.activeElement;
+  if (!navView && activeEl && root && root.contains(activeEl) && ["INPUT", "TEXTAREA", "SELECT"].includes(activeEl.tagName)) {
+    if (activeEl.id === "ordersSearchInput" && currentTab === "orders") {
+      refreshOrdersPartialDOM();
+      return;
+    }
+    if (activeEl.id === "catalogSearchInput" && currentTab === "catalog") {
+      refreshCatalogPartialDOM();
+      return;
+    }
+    if ((activeEl.id === "syncDevNameInput" || activeEl.id === "guestPinInput") && currentTab === "sync") {
+      const stEl = document.getElementById("syncRuntimeStatusLabel");
+      if (stEl) stEl.textContent = syncRuntimeStatus;
+      return;
+    }
+  }
+
   if (navView) {
     if (navView.type === "orderDetail") root.innerHTML = renderOrderDetailView(navView.id);
     else if (navView.type === "clientDetail") root.innerHTML = renderClientDetailView(navView.name);
@@ -566,6 +583,103 @@ function renderInstallGuideBanner() {
   </div>`;
 }
 
+function buildOrdersKpiAndListHTML() {
+  const filtered = state.orders.filter(o => {
+    if (!inDatePreset(o.createdAt, datePreset)) return false;
+    if (statusFilter === "unpaidOnly" && o.paymentStatusRaw === "paid") return false;
+    if (statusFilter === "paid" && o.paymentStatusRaw !== "paid") return false;
+    if (statusFilter === "partial" && o.paymentStatusRaw !== "partial") return false;
+    if (statusFilter === "unpaid" && o.paymentStatusRaw !== "unpaid") return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const inC = (o.clientName||"").toLowerCase().includes(q);
+      const inG = (o.items||[]).some(i => (i.goodName||"").toLowerCase().includes(q));
+      const inN = (o.orderNumber||"").toLowerCase().includes(q);
+      if (!inC && !inG && !inN && !(o.note||"").toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+  let sumRev=0, sumUnpaid=0, sumBoxes=0, sumPieces=0, unpaidCnt=0;
+  filtered.forEach(o => {
+    const t = orderTotals(o);
+    sumRev+=t.total; sumUnpaid+=t.unpaid; sumBoxes+=t.boxes; sumPieces+=t.pieces;
+    if (o.paymentStatusRaw !== "paid") unpaidCnt++;
+  });
+
+  const kpiHTML = `
+    <div class="grid2" style="margin-bottom:10px;">
+      <div class="card clickable" style="margin:0;" onclick="statusFilter='all';render()">
+        <div class="kpi-top"><span>📦 筛选订单总额</span><span>›</span></div>
+        <div class="kpi-val">${money(sumRev)}</div>
+        <div class="kpi-sub">${filtered.length} 单 · ${sumBoxes} 箱（共 ${sumPieces} 件）</div>
+      </div>
+      <div class="card clickable" style="margin:0;${statusFilter==='unpaidOnly'?'border-color:var(--red);':''}" onclick="statusFilter=(statusFilter==='unpaidOnly'?'all':'unpaidOnly');render()">
+        <div class="kpi-top"><span style="color:${sumUnpaid>0.01?'var(--red)':'var(--green)'}">${statusFilter==='unpaidOnly'?'⚠ 待收欠款 (已筛选)':'⚠ 待收欠款 (点击筛选)'}</span><span>›</span></div>
+        <div class="kpi-val" style="color:${sumUnpaid>0.01?'var(--red)':'var(--green)'}">${money(sumUnpaid)}</div>
+        <div class="kpi-sub">${sumUnpaid>0.01 ? unpaidCnt+' 单未结清 · 点击只看欠款' : '全部已结清'}</div>
+      </div>
+    </div>`;
+
+  let listHTML = "";
+  if (filtered.length === 0) {
+    listHTML = `<div class="card" style="text-align:center;color:var(--sub);padding:28px;">未找到匹配的童装订单</div>`;
+  } else {
+    filtered.forEach(o => {
+      const t = orderTotals(o);
+      const badgeCls = o.paymentStatusRaw==='paid'?'b-paid':(o.paymentStatusRaw==='partial'?'b-partial':'b-unpaid');
+      const badgeTxt = o.paymentStatusRaw==='paid'?'✓ 已结清':(o.paymentStatusRaw==='partial'?'◐ 部分付款':'⚠ 未结清');
+      const summary = (o.items||[]).map(i => `${i.goodName} ${i.boxCount}箱(${i.boxCount*i.piecesPerBox}件)`).join("、");
+      const firstItemName = ((o.items||[])[0]||{}).goodName || "";
+      listHTML += `<div class="card clickable" onclick="pushNav({type:'orderDetail', id:'${o.id}'})">
+        <div class="row">
+          <strong style="font-size:16px;">👤 ${esc(o.clientName)}</strong>
+          <strong style="font-size:17px;">${money(t.total)} ›</strong>
+        </div>
+        <div class="row" style="justify-content:flex-start;gap:10px;margin:8px 0;">
+          ${goodPhotoHTML(firstItemName, 38)}
+          <div style="font-size:13px;color:var(--sub);line-height:1.4;">${esc(summary)}</div>
+        </div>
+        <div class="row" style="font-size:12px;color:var(--sub);">
+          <div>
+            <span class="badge ${badgeCls}">${badgeTxt}</span>
+            ${t.unpaid>0.01 ? `<span style="color:var(--red);font-weight:700;margin-left:6px;">待收 ${money(t.unpaid)}</span>` : ''}
+          </div>
+          <span>共 ${t.boxes} 箱（${t.pieces} 件）· ${fmtDate(o.createdAt)}</span>
+        </div>
+        ${o.paymentStatusRaw!=='paid' ? `<div style="margin-top:9px;text-align:right;"><button class="btn btn-green" style="padding:5px 12px;font-size:12px;border-radius:99px;" onclick="event.stopPropagation();settleOrder('${o.id}')">✓ 一键结清</button></div>` : ''}
+      </div>`;
+    });
+  }
+  return { kpiHTML, listHTML };
+}
+
+function onOrdersSearchInput(el) {
+  searchQuery = el.value;
+  const clr = document.getElementById("ordersSearchClearBtn");
+  if (clr) clr.style.display = searchQuery ? "inline-flex" : "none";
+  if (el._ime) return;
+  refreshOrdersPartialDOM();
+}
+
+function refreshOrdersPartialDOM() {
+  const kpiZone = document.getElementById("ordersKpiZone");
+  const listZone = document.getElementById("ordersListZone");
+  if (!kpiZone || !listZone) return;
+  const parts = buildOrdersKpiAndListHTML();
+  kpiZone.innerHTML = parts.kpiHTML;
+  listZone.innerHTML = parts.listHTML;
+}
+
+function clearOrdersSearch() {
+  searchQuery = "";
+  const inp = document.getElementById("ordersSearchInput");
+  if (inp) { inp.value = ""; inp._ime = false; inp.blur(); }
+  const clr = document.getElementById("ordersSearchClearBtn");
+  if (clr) clr.style.display = "none";
+  refreshOrdersPartialDOM();
+}
+
 function renderOrdersTab() {
   let html = renderInstallGuideBanner();
   if (state.orders.length === 0) {
@@ -580,45 +694,13 @@ function renderOrdersTab() {
     </div>`;
   }
 
-  const filtered = state.orders.filter(o => {
-    if (!inDatePreset(o.createdAt, datePreset)) return false;
-    if (statusFilter === "unpaidOnly" && o.paymentStatusRaw === "paid") return false;
-    if (statusFilter === "paid" && o.paymentStatusRaw !== "paid") return false;
-    if (statusFilter === "partial" && o.paymentStatusRaw !== "partial") return false;
-    if (statusFilter === "unpaid" && o.paymentStatusRaw !== "unpaid") return false;
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      const inC = (o.clientName||"").toLowerCase().includes(q);
-      const inG = (o.items||[]).some(i => (i.goodName||"").toLowerCase().includes(q));
-      if (!inC && !inG && !(o.note||"").toLowerCase().includes(q)) return false;
-    }
-    return true;
-  }).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-  let sumRev=0, sumUnpaid=0, sumBoxes=0, sumPieces=0, unpaidCnt=0;
-  filtered.forEach(o => {
-    const t = orderTotals(o);
-    sumRev+=t.total; sumUnpaid+=t.unpaid; sumBoxes+=t.boxes; sumPieces+=t.pieces;
-    if (o.paymentStatusRaw !== "paid") unpaidCnt++;
-  });
-
+  const parts = buildOrdersKpiAndListHTML();
   html += `
-    <div class="grid2" style="margin-bottom:10px;">
-      <div class="card clickable" style="margin:0;" onclick="statusFilter='all';render()">
-        <div class="kpi-top"><span>📦 筛选订单总额</span><span>›</span></div>
-        <div class="kpi-val">${money(sumRev)}</div>
-        <div class="kpi-sub">${filtered.length} 单 · ${sumBoxes} 箱（共 ${sumPieces} 件）</div>
-      </div>
-      <div class="card clickable" style="margin:0;${statusFilter==='unpaidOnly'?'border-color:var(--red);':''}" onclick="statusFilter=(statusFilter==='unpaidOnly'?'all':'unpaidOnly');render()">
-        <div class="kpi-top"><span style="color:${sumUnpaid>0.01?'var(--red)':'var(--green)'}">${statusFilter==='unpaidOnly'?'⚠ 待收欠款 (已筛选)':'⚠ 待收欠款 (点击筛选)'}</span><span>›</span></div>
-        <div class="kpi-val" style="color:${sumUnpaid>0.01?'var(--red)':'var(--green)'}">${money(sumUnpaid)}</div>
-        <div class="kpi-sub">${sumUnpaid>0.01 ? unpaidCnt+' 单未结清 · 点击只看欠款' : '全部已结清'}</div>
-      </div>
-    </div>
+    <div id="ordersKpiZone">${parts.kpiHTML}</div>
 
     <div class="search-wrap">
-      <input placeholder="🔍 搜索客户、童装款号或备注..." value="${esc(searchQuery)}" oninput="searchQuery=this.value;render()">
-      ${searchQuery ? `<button class="btn btn-ghost" style="white-space:nowrap;padding:9px 12px;" onclick="searchQuery='';render()">取消</button>` : ''}
+      <input id="ordersSearchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 搜索客户、童装款号或备注..." value="${esc(searchQuery)}" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;onOrdersSearchInput(this)" oninput="onOrdersSearchInput(this)">
+      <button id="ordersSearchClearBtn" class="btn btn-ghost" style="white-space:nowrap;padding:9px 12px;display:${searchQuery?'inline-flex':'none'};" onclick="clearOrdersSearch()">取消</button>
     </div>
 
     <div class="chips">
@@ -630,33 +712,8 @@ function renderOrdersTab() {
       ${[['all','全部状态'],['unpaidOnly','待收款'],['paid','已结清'],['partial','部分付款'],['unpaid','未结清']].map(([k,v]) =>
         `<button class="chip ${statusFilter===k?'active':''}" onclick="statusFilter='${k}';render()">${v}</button>`
       ).join("")}
-    </div>`;
-
-  filtered.forEach(o => {
-    const t = orderTotals(o);
-    const badgeCls = o.paymentStatusRaw==='paid'?'b-paid':(o.paymentStatusRaw==='partial'?'b-partial':'b-unpaid');
-    const badgeTxt = o.paymentStatusRaw==='paid'?'✓ 已结清':(o.paymentStatusRaw==='partial'?'◐ 部分付款':'⚠ 未结清');
-    const summary = (o.items||[]).map(i => `${i.goodName} ${i.boxCount}箱(${i.boxCount*i.piecesPerBox}件)`).join("、");
-    const firstItemName = ((o.items||[])[0]||{}).goodName || "";
-    html += `<div class="card clickable" onclick="pushNav({type:'orderDetail', id:'${o.id}'})">
-      <div class="row">
-        <strong style="font-size:16px;">👤 ${esc(o.clientName)}</strong>
-        <strong style="font-size:17px;">${money(t.total)} ›</strong>
-      </div>
-      <div class="row" style="justify-content:flex-start;gap:10px;margin:8px 0;">
-        ${goodPhotoHTML(firstItemName, 38)}
-        <div style="font-size:13px;color:var(--sub);line-height:1.4;">${esc(summary)}</div>
-      </div>
-      <div class="row" style="font-size:12px;color:var(--sub);">
-        <div>
-          <span class="badge ${badgeCls}">${badgeTxt}</span>
-          ${t.unpaid>0.01 ? `<span style="color:var(--red);font-weight:700;margin-left:6px;">待收 ${money(t.unpaid)}</span>` : ''}
-        </div>
-        <span>共 ${t.boxes} 箱（${t.pieces} 件）· ${fmtDate(o.createdAt)}</span>
-      </div>
-      ${o.paymentStatusRaw!=='paid' ? `<div style="margin-top:9px;text-align:right;"><button class="btn btn-green" style="padding:5px 12px;font-size:12px;border-radius:99px;" onclick="event.stopPropagation();settleOrder('${o.id}')">✓ 一键结清</button></div>` : ''}
-    </div>`;
-  });
+    </div>
+    <div id="ordersListZone">${parts.listHTML}</div>`;
   return html;
 }
 
@@ -731,27 +788,18 @@ function renderOrderDetailView(orderId) {
     </div>`;
 }
 
-// ==================== 2. 款式价目与客户档案 ====================
-function renderCatalogTab() {
-  const analytics = computeAnalytics(state.orders);
-  let html = `
-    <div class="seg">
-      <button class="${catalogSubTab==='goods'?'active':''}" onclick="catalogSubTab='goods';render()">童装款式与图片 (${state.goods.length})</button>
-      <button class="${catalogSubTab==='clients'?'active':''}" onclick="catalogSubTab='clients';render()">客户档案 (${analytics.clients.length})</button>
-    </div>
-    <div class="search-wrap">
-      <input placeholder="🔍 搜索${catalogSubTab==='goods'?'童装款号或名称':'客户名称'}..." value="${esc(searchQuery)}" oninput="searchQuery=this.value;render()">
-      ${searchQuery ? `<button class="btn btn-ghost" style="padding:9px 12px;" onclick="searchQuery='';render()">取消</button>` : ''}
-    </div>`;
-
+// ==================== 2. 款式价目与客户档案（支持中文拼音连续输入不关键盘） ====================
+function buildCatalogListHTML(analytics) {
+  const data = analytics || computeAnalytics(state.orders);
+  let html = "";
   if (catalogSubTab === "goods") {
     html += `<button class="btn btn-primary" style="width:100%;margin-bottom:12px;" onclick="openGoodModal()">📷 新增童装款式（上传图片 + 参考价）</button>`;
-    const list = state.goods.filter(g => !searchQuery || (g.name||"").toLowerCase().includes(searchQuery.toLowerCase()));
+    const list = state.goods.filter(g => !searchQuery || (g.name||"").toLowerCase().includes(searchQuery.toLowerCase()) || (g.category||"").toLowerCase().includes(searchQuery.toLowerCase()));
     if (list.length === 0) {
-      html += `<div class="card" style="text-align:center;color:var(--sub);padding:28px;">暂无童装款式，点击上方按钮上传样衣图与参考单件价。</div>`;
+      html += `<div class="card" style="text-align:center;color:var(--sub);padding:28px;">${searchQuery ? '未找到匹配的童装款式' : '暂无童装款式，点击上方按钮上传样衣图与参考单件价。'}</div>`;
     } else {
       list.forEach(g => {
-        const st = analytics.goods.find(x => x.name.toLowerCase() === g.name.toLowerCase());
+        const st = data.goods.find(x => x.name.toLowerCase() === g.name.toLowerCase());
         html += `<div class="card row clickable" onclick="pushNav({type:'goodDetail', name:'${esc(g.name)}'})">
           <div class="row" style="justify-content:flex-start;gap:12px;">
             ${goodPhotoHTML(g.name, 56)}
@@ -766,18 +814,59 @@ function renderCatalogTab() {
       });
     }
   } else {
-    analytics.clients.filter(c => !searchQuery || c.name.toLowerCase().includes(searchQuery.toLowerCase())).forEach(c => {
-      html += `<div class="card clickable" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
-        <div class="row"><strong style="font-size:16px;">👤 ${esc(c.name)}</strong><span style="color:var(--sub);font-size:12px;">${c.orders}单 ›</span></div>
-        <div class="row" style="margin-top:6px;font-size:12.5px;justify-content:flex-start;gap:12px;">
-          <span style="color:var(--green);font-weight:700;">✓ 已付 ${money(c.paid)}</span>
-          <span style="color:${c.unpaid>0.01?'var(--red)':'var(--sub)'};font-weight:700;">⚠ 未付 ${money(c.unpaid)}</span>
-          <span style="color:var(--sub);">总 ${money(c.spent)}</span>
-        </div>
-      </div>`;
-    });
+    const cList = data.clients.filter(c => !searchQuery || c.name.toLowerCase().includes(searchQuery.toLowerCase()));
+    if (cList.length === 0) {
+      html += `<div class="card" style="text-align:center;color:var(--sub);padding:28px;">未找到匹配的客户</div>`;
+    } else {
+      cList.forEach(c => {
+        html += `<div class="card clickable" onclick="pushNav({type:'clientDetail', name:'${esc(c.name)}'})">
+          <div class="row"><strong style="font-size:16px;">👤 ${esc(c.name)}</strong><span style="color:var(--sub);font-size:12px;">${c.orders}单 ›</span></div>
+          <div class="row" style="margin-top:6px;font-size:12.5px;justify-content:flex-start;gap:12px;">
+            <span style="color:var(--green);font-weight:700;">✓ 已付 ${money(c.paid)}</span>
+            <span style="color:${c.unpaid>0.01?'var(--red)':'var(--sub)'};font-weight:700;">⚠ 未付 ${money(c.unpaid)}</span>
+            <span style="color:var(--sub);">总 ${money(c.spent)}</span>
+          </div>
+        </div>`;
+      });
+    }
   }
   return html;
+}
+
+function onCatalogSearchInput(el) {
+  searchQuery = el.value;
+  const clr = document.getElementById("catalogSearchClearBtn");
+  if (clr) clr.style.display = searchQuery ? "inline-flex" : "none";
+  if (el._ime) return;
+  refreshCatalogPartialDOM();
+}
+
+function refreshCatalogPartialDOM() {
+  const zone = document.getElementById("catalogListZone");
+  if (zone) zone.innerHTML = buildCatalogListHTML();
+}
+
+function clearCatalogSearch() {
+  searchQuery = "";
+  const inp = document.getElementById("catalogSearchInput");
+  if (inp) { inp.value = ""; inp._ime = false; inp.blur(); }
+  const clr = document.getElementById("catalogSearchClearBtn");
+  if (clr) clr.style.display = "none";
+  refreshCatalogPartialDOM();
+}
+
+function renderCatalogTab() {
+  const analytics = computeAnalytics(state.orders);
+  return `
+    <div class="seg">
+      <button class="${catalogSubTab==='goods'?'active':''}" onclick="catalogSubTab='goods';render()">童装款式与图片 (${state.goods.length})</button>
+      <button class="${catalogSubTab==='clients'?'active':''}" onclick="catalogSubTab='clients';render()">客户档案 (${analytics.clients.length})</button>
+    </div>
+    <div class="search-wrap">
+      <input id="catalogSearchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="🔍 搜索${catalogSubTab==='goods'?'童装款号或名称':'客户名称'}..." value="${esc(searchQuery)}" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;onCatalogSearchInput(this)" oninput="onCatalogSearchInput(this)">
+      <button id="catalogSearchClearBtn" class="btn btn-ghost" style="white-space:nowrap;padding:9px 12px;display:${searchQuery?'inline-flex':'none'};" onclick="clearCatalogSearch()">取消</button>
+    </div>
+    <div id="catalogListZone">${buildCatalogListHTML(analytics)}</div>`;
 }
 
 // ==================== 3. 统计分析（全卡片可点击穿透！） ====================
@@ -1839,7 +1928,7 @@ function renderSyncTab() {
         <button class="btn btn-ghost" style="white-space:nowrap;" onclick="saveSyncDeviceName(document.getElementById('syncDevNameInput').value);alert('本机名称已保存')">保存名称</button>
       </div>
       <div style="font-size:11.5px;color:var(--sub);margin-top:7px;">
-        当前状态：<strong style="color:var(--blue);">${esc(syncRuntimeStatus)}</strong>
+        当前状态：<strong id="syncRuntimeStatusLabel" style="color:var(--blue);">${esc(syncRuntimeStatus)}</strong>
       </div>
     </div>`;
 
@@ -2104,17 +2193,42 @@ function adjBox(idx, delta) {
   renderDraftItems();
 }
 
-function renderDraftItems() {
+function buildDraftSuggestionHTML(idx) {
   const clientName = document.getElementById("fClient").value.trim();
+  const it = draftItems[idx];
+  if (!it || !it.goodName) return "";
+  const sug = getSuggestion(it.goodName, clientName);
+  return `${sug.refPrice ? `<span class="sug-pill" onclick="draftItems[${idx}].unitPrice=${sug.refPrice};renderDraftItems()">款式参考 ${money(sug.refPrice)}</span>` : ''}${sug.clientPrice ? `<span class="sug-pill" style="background:rgba(34,197,94,0.16);color:var(--green);" onclick="draftItems[${idx}].unitPrice=${sug.clientPrice};renderDraftItems()">该客上次 ${money(sug.clientPrice)}</span>` : ''}`;
+}
+
+function refreshAllDraftSuggestionPills() {
+  draftItems.forEach((it, idx) => {
+    const sugBox = document.getElementById("sug_" + idx);
+    if (sugBox) sugBox.innerHTML = buildDraftSuggestionHTML(idx);
+    const thumbBox = document.getElementById("thumb_" + idx);
+    if (thumbBox) thumbBox.innerHTML = goodPhotoHTML(it.goodName, 40);
+  });
+}
+
+function onDraftGoodNameInput(idx, el) {
+  draftItems[idx].goodName = el.value;
+  if (el._ime) return;
+  updateModalSummary();
+  const sugBox = document.getElementById("sug_" + idx);
+  if (sugBox) sugBox.innerHTML = buildDraftSuggestionHTML(idx);
+  const thumbBox = document.getElementById("thumb_" + idx);
+  if (thumbBox) thumbBox.innerHTML = goodPhotoHTML(el.value, 40);
+}
+
+function renderDraftItems() {
   document.getElementById("itemsContainer").innerHTML = draftItems.map((it, idx) => {
     const b = Math.max(parseInt(it.boxCount)||0, 0);
     const p = Math.max(parseInt(it.piecesPerBox)||0, 0);
     const up = Math.max(parseFloat(it.unitPrice)||0, 0);
-    const sug = it.goodName ? getSuggestion(it.goodName, clientName) : {};
     return `<div class="card">
       <div class="row" style="margin-bottom:9px;">
-        ${goodPhotoHTML(it.goodName, 40)}
-        <input placeholder="童装款号或名称（如 A102 连衣裙）" value="${esc(it.goodName)}" oninput="draftItems[${idx}].goodName=this.value;updateModalSummary()">
+        <span id="thumb_${idx}" style="display:inline-flex;">${goodPhotoHTML(it.goodName, 40)}</span>
+        <input placeholder="童装款号或名称（如 A102 连衣裙）" value="${esc(it.goodName)}" oncompositionstart="this._ime=true" oncompositionend="this._ime=false;onDraftGoodNameInput(${idx},this)" oninput="onDraftGoodNameInput(${idx},this)">
         ${draftItems.length>1 ? `<button type="button" class="btn btn-red" style="padding:7px 10px;" onclick="draftItems.splice(${idx},1);renderQuickModels();renderDraftItems()">删</button>` : ''}
       </div>
       <div class="row" style="margin-bottom:8px;">
@@ -2129,10 +2243,7 @@ function renderDraftItems() {
         <div style="flex:1;"><label style="font-size:11px;color:var(--sub);">每箱件数 (件/箱)</label><input type="number" value="${it.piecesPerBox}" oninput="draftItems[${idx}].piecesPerBox=this.value;updateModalSummary()"></div>
         <div style="flex:1.2;"><label style="font-size:11px;color:var(--sub);">单件价 (${state.currencySymbol}/件，自由改)</label><input type="number" step="0.01" placeholder="输入单价" value="${it.unitPrice}" oninput="draftItems[${idx}].unitPrice=this.value;updateModalSummary()"></div>
       </div>
-      <div>
-        ${sug.refPrice ? `<span class="sug-pill" onclick="draftItems[${idx}].unitPrice=${sug.refPrice};renderDraftItems()">款式参考 ${money(sug.refPrice)}</span>` : ''}
-        ${sug.clientPrice ? `<span class="sug-pill" style="background:rgba(34,197,94,0.16);color:var(--green);" onclick="draftItems[${idx}].unitPrice=${sug.clientPrice};renderDraftItems()">该客上次 ${money(sug.clientPrice)}</span>` : ''}
-      </div>
+      <div id="sug_${idx}">${buildDraftSuggestionHTML(idx)}</div>
       <div style="font-size:12.5px;color:var(--sub);margin-top:8px;text-align:right;" id="sub_${idx}">
         ${b}箱 × ${p}件 = <strong>${b*p}件</strong> · 小计 <strong style="color:var(--blue)">${money(b*p*up)}</strong>
       </div>
@@ -2406,7 +2517,11 @@ async function loadSample() {
 }
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      try { reg.update(); } catch(e) {}
+    }).catch(()=>{});
+  });
 }
 initData();
 </script>
