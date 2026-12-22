@@ -484,7 +484,7 @@
 
 <script>
 // ==================== IndexedDB 多版本自动无损迁移与整数分精确财务引擎 ====================
-const APP_VERSION = "v7.0";
+const APP_VERSION = "v7.1";
 const CURRENT_SCHEMA_VERSION = 6;
 const IDB_NAME = "ChildClothesLedgerIDB";
 const IDB_STORE = "kv";
@@ -514,6 +514,7 @@ let customStartDate = new Date(Date.now() - 30 * 86400000).toISOString().slice(0
 let customEndDate = new Date().toISOString().slice(0, 10);
 let searchQuery = "";
 let analyticsMode = "overview";
+let insightPage = "sales"; // sales | debt | clients | goods
 let clientSortBy = "spent"; // 'spent' | 'unpaid' | 'boxes' | 'orders'
 let goodSortBy = "rev"; // 'rev' | 'boxes' | 'pieces' | 'avgP'
 let topModelChartMetric = "rev"; // 'rev' | 'boxes'
@@ -1689,8 +1690,10 @@ function renderAnalyticsTab() {
       <button class="${analyticsMode==='overview'?'active':''}" onclick="analyticsMode='overview';render()">总览</button>
       <button class="${analyticsMode==='clients'?'active':''}" onclick="analyticsMode='clients';render()">客户</button>
       <button class="${analyticsMode==='goods'?'active':''}" onclick="analyticsMode='goods';render()">款式</button>
-    </div>
-    ${dateFilterHTML()}`;
+      <button class="${analyticsMode==='insight'?'active':''}" onclick="analyticsMode='insight';render()">洞察</button>
+    </div>`;
+  if (analyticsMode === "insight") return html + renderInsightHTML(filteredOrders);
+  html += dateFilterHTML();
 
   if (filteredOrders.length === 0) {
     return html + `<div class="empty">该时段没有订单</div>`;
@@ -1799,6 +1802,194 @@ function renderAnalyticsTab() {
   return html;
 }
 
+// ==================== 洞察：对比、账龄、客户跟进、款式动向 ====================
+function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function dayDiff(a, b) { return Math.round((startOfDay(b) - startOfDay(a)) / 86400000); }
+
+// 本期与上期的起止时间（含起不含止）；本月、本年只和上期的同样天数比
+function insightRanges(preset, now) {
+  const today = startOfDay(now), end = addDays(today, 1);
+  const mk = (start, pStart, pEnd, name, prevName, e) => ({ start, end: e || end, pStart, pEnd, name, prevName });
+  if (preset === "today") return mk(today, addDays(today, -1), today, "今日", "昨日");
+  if (preset === "week") return mk(addDays(today, -6), addDays(today, -13), addDays(today, -6), "近 7 天", "前 7 天");
+  if (preset === "month") {
+    const s = new Date(now.getFullYear(), now.getMonth(), 1), ps = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const pe = addDays(ps, now.getDate());
+    return mk(s, ps, pe < s ? pe : s, "本月", "上月同期");
+  }
+  if (preset === "year") {
+    const s = new Date(now.getFullYear(), 0, 1), ps = new Date(now.getFullYear() - 1, 0, 1);
+    return mk(s, ps, new Date(end.getFullYear() - 1, end.getMonth(), end.getDate()), "本年", "去年同期");
+  }
+  if (preset === "custom" && customStartDate && customEndDate) {
+    const s = new Date(customStartDate + "T00:00:00"), e = addDays(new Date(customEndDate + "T00:00:00"), 1);
+    const n = dayDiff(s, e);
+    if (n > 0) return mk(s, addDays(s, -n), s, "所选 " + n + " 天", "前 " + n + " 天", e);
+  }
+  return mk(addDays(today, -29), addDays(today, -59), addDays(today, -29), "近 30 天", "前 30 天");
+}
+
+function computeInsights(allOrders, filtered, goods, preset, now) {
+  const key = s => String(s || "").trim().toLowerCase();
+  const rg = insightRanges(preset, now);
+  const rows = allOrders.map(o => ({ o, d: new Date(o.createdAt), t: orderTotals(o), ck: key(o.clientName) || "未命名客户" }))
+    .filter(x => !isNaN(x.d)).sort((a, b) => a.d - b.d);
+  const cur = rows.filter(x => x.d >= rg.start && x.d < rg.end), prev = rows.filter(x => x.d >= rg.pStart && x.d < rg.pEnd);
+  const inF = new Set(filtered.map(o => o.id)), sel = rows.filter(x => inF.has(x.o.id));
+  const sum = (l, f) => l.reduce((a, x) => a + f(x), 0);
+  const totals = l => {
+    const rev = sum(l, x => x.t.totalCents), pieces = sum(l, x => x.t.pieces);
+    return { rev, orders: l.length, boxes: sum(l, x => x.t.boxes), clients: new Set(l.map(x => x.ck)).size,
+      perOrder: l.length ? Math.round(rev / l.length) : 0, perPiece: pieces ? Math.round(rev / pieces) : 0 };
+  };
+
+  // 星期（周一起）
+  const weekday = Array.from({ length: 7 }, () => ({ rev: 0, orders: 0 }));
+  sel.forEach(x => { const w = weekday[(x.d.getDay() + 6) % 7]; w.rev += x.t.totalCents; w.orders++; });
+
+  // 款式：分类、成交价对参考价、搭配
+  const cat = {}; goods.forEach(g => { cat[key(g.name)] = g; });
+  const catMap = {}, price = {}, pairs = {}, names = {};
+  const totalSel = sum(sel, x => x.t.totalCents);
+  rows.forEach(x => (x.o.items || []).forEach(it => { const n = (it.goodName || "").trim() || "未命名童装"; names[n.toLowerCase()] = n; }));
+  sel.forEach(x => {
+    const seen = new Set();
+    (x.o.items || []).forEach(it => {
+      const c = itemCalc(it), k = key(it.goodName) || "未命名童装", g = cat[k];
+      seen.add(k);
+      const cn = g && (g.category || "").trim() || "未分类";
+      catMap[cn] = (catMap[cn] || 0) + c.subCents;
+      const ref = g ? parseNum(g.defaultPrice) : 0;
+      if (ref > 0 && c.pieces > 0) {
+        const p = price[k] || (price[k] = { k, ref, pieces: 0, rev: 0, refRev: 0 });
+        p.pieces += c.pieces; p.rev += c.subCents; p.refRev += Math.round(ref * c.pieces * 100);
+      }
+    });
+    const ks = [...seen].sort();
+    for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) {
+      const pk = ks[i] + "\n" + ks[j]; pairs[pk] = (pairs[pk] || 0) + 1;
+    }
+  });
+  const byVal = (a, b) => b.rev - a.rev || (a.name < b.name ? -1 : 1);
+  const categories = Object.entries(catMap).map(([name, rev]) => ({ name, rev })).sort(byVal);
+  const prices = Object.values(price).map(p => ({ name: names[p.k], ref: p.ref, avg: p.rev / p.pieces / 100, diff: p.rev - p.refRev }))
+    .filter(p => p.diff !== 0).sort((a, b) => a.diff - b.diff || (a.name < b.name ? -1 : 1));
+  const pairList = Object.entries(pairs).filter(e => e[1] >= 2).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 5)
+    .map(([pk, count]) => { const [a, b] = pk.split("\n"); return { a: names[a], b: names[b], count }; });
+
+  // 集中度
+  const share = (map) => { const v = Object.values(map).sort((a, b) => b - a); return totalSel > 0 ? sum(v.slice(0, 3), x => x) / totalSel : 0; };
+  const cRev = {}, gRev = {};
+  sel.forEach(x => { cRev[x.ck] = (cRev[x.ck] || 0) + x.t.totalCents;
+    (x.o.items || []).forEach(it => { const k = key(it.goodName) || "未命名童装"; gRev[k] = (gRev[k] || 0) + itemCalc(it).subCents; }); });
+
+  // 款式动向（箱数）
+  const boxesBy = l => { const m = {}; l.forEach(x => (x.o.items || []).forEach(it => {
+    const k = key(it.goodName) || "未命名童装"; m[k] = (m[k] || 0) + itemCalc(it).boxes; })); return m; };
+  const bc = boxesBy(cur), bp = boxesBy(prev);
+  const moves = [...new Set([...Object.keys(bc), ...Object.keys(bp)])].map(k => ({ name: names[k], cur: bc[k] || 0, prev: bp[k] || 0, diff: (bc[k] || 0) - (bp[k] || 0) }));
+  const up = moves.filter(m => m.diff > 0).sort((a, b) => b.diff - a.diff || (a.name < b.name ? -1 : 1)).slice(0, 4);
+  const down = moves.filter(m => m.diff < 0).sort((a, b) => a.diff - b.diff || (a.name < b.name ? -1 : 1)).slice(0, 4);
+
+  // 以下不受日期筛选影响
+  const aging = [0, 1, 2, 3].map(() => ({ count: 0, amount: 0, ids: [] }));
+  const debts = [];
+  rows.forEach(x => {
+    if (x.t.unpaidCents <= 0) return;
+    const days = Math.max(dayDiff(x.d, now), 0), b = days <= 30 ? 0 : days <= 60 ? 1 : days <= 90 ? 2 : 3;
+    aging[b].count++; aging[b].amount += x.t.unpaidCents; aging[b].ids.push(x.o.id);
+    debts.push({ id: x.o.id, name: x.o.clientName, days, unpaid: x.t.unpaidCents });
+  });
+
+  const byClient = {}, lastSold = {};
+  rows.forEach(x => {
+    const c = byClient[x.ck] || (byClient[x.ck] = { first: x.d, days: [] });
+    c.name = (x.o.clientName || "").trim() || "未命名客户"; c.last = x.d;
+    if (!c.days.length || dayDiff(c.days[c.days.length - 1], x.d) > 0) c.days.push(x.d);
+    (x.o.items || []).forEach(it => { lastSold[key(it.goodName)] = x.d; });
+  });
+  const mix = { newCount: 0, newRev: 0, oldCount: 0, oldRev: 0 }, seenC = new Set();
+  cur.forEach(x => {
+    const isNew = byClient[x.ck].first >= rg.start;
+    mix[isNew ? "newRev" : "oldRev"] += x.t.totalCents;
+    if (!seenC.has(x.ck)) { seenC.add(x.ck); mix[isNew ? "newCount" : "oldCount"]++; }
+  });
+  // 至少来过 2 天；超过平时间隔的 1.5 倍且满 7 天才提醒
+  const follow = Object.values(byClient).filter(c => c.days.length >= 2).map(c => {
+    const every = dayDiff(c.days[0], c.days[c.days.length - 1]) / (c.days.length - 1), since = dayDiff(c.last, now);
+    return { name: c.name, every: Math.round(every), since, late: since / every, due: since >= 7 && since > every * 1.5 };
+  }).filter(c => c.due).sort((a, b) => b.late - a.late || (a.name < b.name ? -1 : 1));
+
+  const slow = goods.filter(g => key(g.name)).map(g => { const d = lastSold[key(g.name)]; return { name: g.name, days: d ? dayDiff(d, now) : -1 }; })
+    .filter(g => g.days < 0 || g.days > 60)
+    .sort((a, b) => b.days - a.days || (a.name < b.name ? -1 : 1));
+
+  return { range: rg, cur: totals(cur), prev: totals(prev), weekday, categories, totalSel, prices, pairs: pairList,
+    topClients: share(cRev), topGoods: share(gRev), clientCount: Object.keys(cRev).length, goodCount: Object.keys(gRev).length,
+    up, down, hasPrev: prev.length > 0, aging, debts, mix, follow, slow };
+}
+
+function renderInsightHTML(filtered) {
+  const d = computeInsights(state.orders, filtered, state.goods, datePreset, new Date());
+  const m = c => money(c / 100), pct = v => (v * 100).toFixed(1) + "%";
+  const card = (title, note, body) => `<div class="card"><div class="chart-title"><span>${title}</span><span class="meta" style="font-weight:400;">${note || ""}</span></div>${body}</div>`;
+  const none = text => `<div class="meta" style="font-size:14px;">${text}</div>`;
+  const bar = (label, value, ratio, attrs, sub) => `<div class="${attrs ? "clickable" : ""}" style="padding:7px 0;" ${attrs || ""}>
+      <div class="row" style="font-size:14px;"><span class="ellipsis">${label}</span><span style="white-space:nowrap;font-variant-numeric:tabular-nums;">${sub ? `<span class="meta" style="margin-right:8px;">${sub}</span>` : ""}<strong>${value}</strong></span></div>
+      <div class="bar-track" style="margin:6px 0 0;">${ratio > 0 ? `<div style="width:${Math.max(ratio * 100, 1.5)}%;background:var(--blue);border-radius:99px;"></div>` : ""}</div></div>`;
+  const line = (title, sub, right, attrs, extra) => `<div class="row ${attrs ? "clickable" : ""}" style="padding:10px 0;border-top:1px solid var(--border);" ${attrs || ""}>
+      <div style="flex:1;min-width:0;"><div class="ellipsis" style="font-size:15px;font-weight:600;">${title}</div>${sub ? `<div class="meta" style="margin-top:3px;">${sub}</div>` : ""}</div>
+      <strong style="font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums;">${right}</strong>${extra || ""}</div>`;
+  const toClient = n => `onclick="pushNav({type:'clientDetail', name:'${ejs(n)}'})"`;
+  const toGood = n => `onclick="pushNav({type:'goodDetail', name:'${ejs(n)}'})"`;
+  const pages = [["sales", "销售"], ["debt", "欠款"], ["clients", "客户"], ["goods", "款式"]];
+  let html = `<div class="chips">${pages.map(([k, v]) => `<button class="chip ${insightPage === k ? "active" : ""}" onclick="insightPage='${k}';render()">${v}</button>`).join("")}</div>`;
+  if (insightPage !== "debt") html += dateFilterHTML();
+  if (!state.orders.length) return html + `<div class="empty">还没有订单</div>`;
+
+  if (insightPage === "sales") {
+    const change = (a, b) => {
+      if (!b) return `<span class="meta">${a ? "上期为 0" : "–"}</span>`;
+      const v = (a - b) / b;
+      if (Math.abs(v) < 0.0005) return `<span class="meta">持平</span>`;
+      return `<span style="color:${v > 0 ? "var(--green)" : "var(--red)"};font-weight:600;">${v > 0 ? "↑" : "↓"} ${Math.abs(v * 100).toFixed(1)}%</span>`;
+    };
+    const rowsC = [["销售额", "rev", m], ["订单", "orders", v => v + " 单"], ["箱数", "boxes", v => v + " 箱"], ["下单客户", "clients", v => v + " 位"], ["每单金额", "perOrder", m], ["每件均价", "perPiece", m]];
+    html += card(d.range.name, "对比" + d.range.prevName, rowsC.map(([n, k, f]) => `<div class="row" style="padding:9px 0;border-top:1px solid var(--border);font-variant-numeric:tabular-nums;">
+        <span style="flex:1;font-size:14px;">${n}</span>
+        <span style="text-align:right;"><strong style="font-size:15px;">${f(d.cur[k])}</strong><div class="meta" style="margin-top:2px;">${f(d.prev[k])}</div></span>
+        <span style="width:84px;text-align:right;font-size:13.5px;">${change(d.cur[k], d.prev[k])}</span></div>`).join(""));
+    if (!filtered.length) return html + `<div class="empty">该时段没有订单</div>`;
+    const wMax = Math.max(...d.weekday.map(w => w.rev), 1);
+    html += card("星期几卖得多", "", d.weekday.map((w, i) => bar("周" + "一二三四五六日"[i], m(w.rev), w.rev / wMax, "", w.orders + " 单")).join(""));
+    const cMax = Math.max(...d.categories.map(c => c.rev), 1);
+    html += card("分类销售", "", d.categories.map(c => bar(esc(c.name), m(c.rev), c.rev / cMax, "", d.totalSel ? pct(c.rev / d.totalSel) : "")).join(""));
+  } else if (insightPage === "debt") {
+    const aMax = Math.max(...d.aging.map(a => a.amount), 1);
+    const names = ["30 天内", "31–60 天", "61–90 天", "90 天以上"];
+    html += card("欠了多久", "全部订单", d.debts.length ? d.aging.map((a, i) => bar(names[i], m(a.amount), a.amount / aMax,
+      a.count ? `onclick="pushNav({type:'metricDrill', metric:'age:${i}', title:'欠款 ${names[i]}'})"` : "", a.count + " 单")).join("") : none("没有欠款"));
+    if (d.debts.length) html += card("欠得最久", "", d.debts.slice(0, 8).map(x => line(esc(x.name), x.days ? "已 " + x.days + " 天" : "今天", `<span style="color:var(--red);">${m(x.unpaid)}</span>`,
+      `onclick="pushNav({type:'orderDetail', id:'${x.id}'})"`, `<button class="pay-btn" onclick="event.stopPropagation();openPaymentModal('${x.id}')">收款</button>`)).join(""));
+  } else if (insightPage === "clients") {
+    html += card("该联系了", "全部订单", d.follow.length ? d.follow.slice(0, 8).map(c => line(esc(c.name), `平均 ${c.every} 天来一次`, c.since + " 天没来", toClient(c.name))).join("") : none("常客都在正常拿货"));
+    const x = d.mix, tot = x.newRev + x.oldRev;
+    html += card("新客与老客", d.range.name, tot || x.newCount + x.oldCount ? bar("老客户", m(x.oldRev), tot ? x.oldRev / tot : 0, "", x.oldCount + " 位") + bar("新客户", m(x.newRev), tot ? x.newRev / tot : 0, "", x.newCount + " 位") : none("该时段没有订单"));
+    if (d.clientCount > 3) html += card("大客户占比", "", bar("前 3 位客户", pct(d.topClients), d.topClients, "", "共 " + d.clientCount + " 位"));
+  } else {
+    const mv = (l, s) => l.map(g => line(esc(g.name), `${g.prev} → ${g.cur} 箱`, `<span style="color:${s ? "var(--green)" : "var(--red)"};">${s ? "↑" : "↓"} ${Math.abs(g.diff)} 箱</span>`, toGood(g.name))).join("");
+    html += card("款式动向", d.range.name + "对比" + d.range.prevName, !d.hasPrev ? none(d.range.prevName + "没有订单，还不能比较") : (d.up.length + d.down.length ? mv(d.up, true) + mv(d.down, false) : none("没有变化")));
+    const diff = d.prices.reduce((a, p) => a + p.diff, 0);
+    html += card("成交价与参考价", diff ? `共${diff < 0 ? "少收" : "多收"} ${m(Math.abs(diff))}` : "", d.prices.length ? d.prices.slice(0, 8).map(p =>
+      line(esc(p.name), `均价 ${money(p.avg)} · 参考 ${money(p.ref)}`, (p.diff > 0 ? "+" : "") + m(p.diff), toGood(p.name))).join("") : none("都按参考价成交"));
+    if (d.goodCount > 3) html += card("热销占比", "", bar("前 3 款", pct(d.topGoods), d.topGoods, "", "共 " + d.goodCount + " 款"));
+    if (d.pairs.length) html += card("常一起拿", "", d.pairs.map(p => line(esc(p.a), "＋ " + esc(p.b), p.count + " 单")).join(""));
+    html += card("久未卖出", "超过 60 天", d.slow.length ? d.slow.slice(0, 8).map(g => line(esc(g.name), "", g.days < 0 ? "还没卖过" : g.days + " 天", toGood(g.name))).join("") : none("没有滞销款式"));
+  }
+  return html;
+}
+
 function renderMetricDrillView(metric) {
   const filteredOrders = state.orders.filter(o => inDatePreset(o.createdAt, datePreset)).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
   const data = computeAnalytics(filteredOrders);
@@ -1820,6 +2011,10 @@ function renderMetricDrillView(metric) {
   const wrap = rows => rows.length ? `<div class="card list">${rows.join("")}</div>` : empty;
   const owed = t => t.unpaidCents > 0 ? `<span style="color:var(--red);">欠 ${money(t.unpaid)}</span>` : `<span style="color:var(--green);">已结清</span>`;
 
+  if (metric && metric.startsWith("age:")) {
+    const ids = new Set(computeInsights(state.orders, [], state.goods, "all", new Date()).aging[+metric.slice(4)].ids);
+    return wrap(state.orders.filter(o => ids.has(o.id)).sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt)).map(o => orderRow(o, owed, true)));
+  }
   if (metric && metric.startsWith("period:")) {
     const key = metric.slice(7);
     return wrap(filteredOrders.filter(o => fmtDate(o.createdAt).startsWith(key)).map(o => orderRow(o, owed)));
